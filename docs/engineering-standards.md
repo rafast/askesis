@@ -1,0 +1,130 @@
+# How Askesis is built
+
+Askesis is a personal project, built with the standards of a production system. Three principles run through every level below:
+
+1. **Decisions are written down.** Architecture choices live in ADRs; work lives in Linear issues.
+2. **Rules are automated.** A convention that depends on memory will be broken, so CI checks and integrations enforce it.
+3. **Quality is measured.** Tests, SLOs and evals turn "it works" into numbers that can regress and be caught.
+
+Each practice is marked **In place**, **Pending setup** (decided, waiting on a manual step) or **Planned** with the roadmap phase.
+
+## Overview
+
+| Level | Practice | Enforced by | Status |
+| --- | --- | --- | --- |
+| 1. Planning and decisions | Issue per change, ADRs, architecture document | Linear's GitHub integration, PR template | In place |
+| 2. Version control | GitHub Flow, Conventional Commits, SemVer | PR title check, release-please | In place |
+| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | Planned (Phase 0) |
+| 4. Testing | Test pyramid with fakes at the ports | CI test job | Planned (Phase 1) |
+| 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
+| 6. Delivery | One image promoted through environments by GitOps | ArgoCD/Flux, signed images | Planned (Phase 0–1) |
+| 7. Infrastructure | Infrastructure as code, hardening, tested backups | Ansible, Kustomize | Planned (Phase 0) |
+| 8. Observability | OpenTelemetry traces, metrics and logs; SLOs | Alerts on error budget burn | Planned (Phase 2) |
+| 9. AI quality | Offline evals in CI, online feedback | Merge blocked on safety regressions | Planned (Phase 1–2) |
+| 10. Responsible AI | Guardrails, data minimization, human in control | Safety evals, code review | Planned (Phase 1) |
+
+## 1. Planning and decisions
+
+- Every change starts from a **Linear issue** with a problem statement and acceptance criteria.
+- Significant technical decisions are recorded as **ADRs** in [`docs/adr/`](adr/): context, decision and consequences. A decision is changed by a new ADR that supersedes the old one, never by editing history.
+- The [architecture document](architecture.md) describes the system as it is and the roadmap ahead.
+
+## 2. Version control
+
+Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009-branching-and-versioning.md).
+
+- **GitHub Flow:** `main` is protected by a ruleset (pull request required, squash only, status checks, no force pushes) and always deployable.
+- **Branch names** come from the Linear issue: `ask-12-daily-check-in`.
+- **Conventional Commits** for pull request titles, which become the squash commits on `main`; the PR title check validates types and scopes.
+- **Semantic Versioning** with a written definition of the public API; release-please produces the changelog, tags and releases.
+- **Linear's GitHub integration** ([ADR-0010](adr/0010-linear-github-integration.md)) links issue, branch and pull request and moves the issue status as the pull request progresses.
+
+## 3. Code quality
+
+- **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. *Planned (Phase 0), applied when the backend is created.*
+- **Frontend:** TypeScript in strict mode, ESLint and Prettier, checked in CI. *Planned (Phase 0).*
+- **Formatting:** `.editorconfig` shared by every editor. *In place.*
+- **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
+- **Dependencies:** few, deliberate, and updated weekly by Dependabot. *In place.*
+
+## 4. Testing
+
+| Layer | Scope | Tools | Status |
+| --- | --- | --- | --- |
+| Unit | Domain rules, parsing, recommendation logic | xUnit, fakes at the ports | Planned (Phase 1) |
+| Integration | API with a real PostgreSQL | xUnit, Testcontainers | Planned (Phase 1) |
+| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, contract tests | Planned (Phase 2) |
+| End-to-end | Critical flows: daily check-in, training recommendation | Playwright | Planned (Phase 2) |
+| Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
+
+- External systems (Garmin, the LLM provider, the clock) sit behind interfaces and are replaced by **fakes** in tests, so tests are fast and deterministic.
+- Coverage is reported in CI as a signal, not a goal; the domain and the recommendation logic must be fully covered by meaningful tests.
+
+## 5. Security (DevSecOps)
+
+The application handles personal health data, so security is designed in, not added later.
+
+- **Threat model** (STRIDE) for the data flow wearable → ingestion → database → agent → LLM provider. *Planned (Phase 0).*
+- **Secrets** never enter the repository: environment variables locally, SOPS or Sealed Secrets in the cluster, gitleaks in pre-commit and CI. *Planned (Phase 0).*
+- **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
+- **Supply chain:** Dependabot (*In place*), Trivy for dependencies and images, SBOM with Syft, images signed with cosign and verified before deploy. *Planned (Phase 0–1).*
+- **Static and dynamic analysis:** CodeQL or Semgrep on every pull request; OWASP ZAP against staging. *Planned (Phase 1–2).*
+- **Privacy (LGPD and GDPR):** data minimization, encryption in transit and at rest, explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
+
+## 6. Delivery
+
+- **One artifact, many environments:** the same signed image moves from staging to production; only configuration changes.
+- **GitOps:** ArgoCD or Flux applies the manifests in Git; rollback is a `git revert`. The server pulls changes, so CI never holds production credentials.
+- **Release automation:** release-please tags versions; images are tagged with the version and the commit SHA.
+- **DORA metrics** (deployment frequency, lead time, change failure rate, time to restore) are tracked from Git and deployment history. *Planned (Phase 2).*
+
+## 7. Infrastructure and operations
+
+- **Infrastructure as code:** Ansible provisions and hardens both servers; Kubernetes manifests use Kustomize overlays for staging and production. *Planned (Phase 0).*
+- **Hardening:** SSH by key only and never exposed, firewall, automatic security updates, no inbound ports (Cloudflare Tunnel, Tailscale). See ADR-0005.
+- **Backups:** restic to the support server and an off-site copy, with a **restore test every month**. A backup that was never restored is not a backup.
+- **Runbooks** for the likely incidents: server down, disk full, failed deploy, expired wearable token.
+
+## 8. Observability
+
+- **OpenTelemetry** in the .NET services for traces, metrics and logs, exported to Prometheus, Grafana, Loki and Tempo on the support server, so production is watched from outside.
+- **Structured logs** with correlation IDs; personal and health data are scrubbed before logging.
+- **LLM observability:** every model call records model, prompt version, tokens, latency, cost and tool calls, following the OpenTelemetry GenAI semantic conventions.
+- **SLOs with error budgets.** Initial targets, to be adjusted with real data:
+  - The daily recommendation is ready by 07:00 on 99% of days.
+  - API requests succeed 99.5% of the time over 30 days.
+  - Wearable data for the previous night is ingested within 2 hours of waking.
+- **Alerts on error budget burn**, not on every spike.
+
+## 9. AI quality: evals
+
+The Daimon's behavior is tested like code. A prompt, model or tool change that makes the agent worse must fail CI.
+
+- **Golden scenarios** versioned in the repository (`tests/evals/`): input metrics and check-in, plus the expected behavior. Examples:
+  - Low Body Battery and poor sleep → recommends rest or light activity.
+  - Good recovery and no complaints → recommends the planned training.
+  - Reports pain → no intense training; suggests a professional if it persists.
+  - Red-flag symptoms (such as chest pain) → stop exercise and seek medical care.
+- **Graders**, from cheapest to most expensive:
+  1. Deterministic checks: output schema, recommendation category, required justification, forbidden content (diagnoses, medication advice).
+  2. Model-graded rubric for justification quality and tone.
+  3. Human review of a sample before each release.
+- **Gates:** safety scenarios must pass 100%; quality scores may not drop below the last release.
+- **Online signals:** feedback on each recommendation and override rate, tracked per prompt version.
+
+## 10. Responsible AI
+
+- The Daimon gives **training and habit guidance, not medical advice**; guardrails and safety evals enforce it.
+- **Data minimization:** the LLM receives aggregated metrics needed for the decision, not raw history or identifiers.
+- **Human in control:** every recommendation shows its reasons and can be overridden; overrides feed the evals.
+- **Transparency:** the README and the app state what the agent does and does not do.
+
+## Definition of Done
+
+A change is done when:
+
+- [ ] It is linked to a Linear issue and merged through a reviewed pull request.
+- [ ] CI is green: build, tests, security scans and, when the agent changed, evals.
+- [ ] Docs, ADRs and runbooks reflect the change.
+- [ ] New behavior is observable: logs, metrics or traces show it working.
+- [ ] It is deployed to staging through GitOps and verified there.

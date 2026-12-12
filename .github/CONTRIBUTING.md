@@ -1,0 +1,130 @@
+# Contributing to Askesis
+
+These rules keep the history readable, releases automatic and `main` always deployable.
+
+## Branching model: GitHub Flow
+
+`main` is the only long-lived branch. It is protected and always deployable.
+
+1. Pick or create a Linear issue describing the change.
+2. In Linear, use **Copy git branch name** (Cmd/Ctrl+Shift+.) and create a short-lived branch from `main`: `git switch -c ask-12-daily-check-in`.
+3. Open the pull request with `gh pr create` (add `--draft` to open it early). Its title follows Conventional Commits.
+4. CI must pass: tests, security scans and the PR title check.
+5. **Squash and merge.** The PR title becomes the commit message on `main`.
+6. Delete the branch.
+
+Why not GitFlow: there is no parallel support of old versions and every merge goes to production through GitOps, so `develop` and `release/*` branches would only add overhead. See [ADR-0009](../docs/adr/0009-branching-and-versioning.md).
+
+## Branch names
+
+```
+<linear-issue-key>-<short-description>
+```
+
+- Copied from the Linear issue, for example `ask-12-daily-check-in` or `ask-31-garmin-token-refresh`.
+- The issue key in the name is what links the branch and its pull request to the issue.
+- Every branch needs an issue: create one in Linear first.
+- Bot branches (`dependabot/*`, `release-please--*`) have no issue.
+
+## Commit messages: Conventional Commits
+
+Pull requests are squash merged, so the **pull request title** becomes the commit on `main`. It must follow Conventional Commits:
+
+```
+<type>(<scope>): <summary>
+```
+
+- Summary in English, imperative mood, starting in lowercase (acronyms such as API are fine), no final period; the whole title fits in 72 characters.
+- Example: `feat(daimon): recommend rest day when body battery is low`
+- The [PR title check](workflows/pr-title.yml) validates the type, the scope and the summary.
+- Commits inside a branch are free-form, but writing them in the same format is good practice.
+### Types
+
+| Type | Use for | Release |
+| --- | --- | --- |
+| `feat` | A new feature | minor |
+| `fix` | A bug fix | patch |
+| `perf` | A performance improvement | patch |
+| `refactor` | Code change with no behavior change | none |
+| `test` | Adding or fixing tests | none |
+| `docs` | Documentation only | none |
+| `build` | Build system or dependencies | none |
+| `ci` | CI/CD configuration | none |
+| `chore` | Maintenance that fits nowhere else | none |
+| `revert` | Reverts a previous commit | patch |
+| `security` | Security fix or hardening | patch |
+
+A `!` after the type/scope (`feat(api)!: ...`) or a `BREAKING CHANGE:` footer triggers a major release (minor while the version is `0.x`).
+
+### Scopes
+
+| Scope | Area |
+| --- | --- |
+| `api` | ASP.NET Core API |
+| `daimon` | The AI agent |
+| `ingestion` | Wearable data ingestion |
+| `domain` | Domain model |
+| `db` | Database and migrations |
+| `web` | React frontend |
+| `infra` | Kubernetes, Ansible, Docker |
+| `ci` | GitHub Actions |
+| `docs` | Documentation |
+| `deps` | Dependency updates |
+
+The scope is optional when a change spans several areas. The allowed types and scopes are listed in the [PR title check](workflows/pr-title.yml).
+
+## Versioning: Semantic Versioning
+
+- Versions follow [SemVer](https://semver.org): `MAJOR.MINOR.PATCH`, starting at `0.1.0`.
+- Releases are automated by [release-please](https://github.com/googleapis/release-please): it reads the commits on `main`, opens a release PR with the next version and the `CHANGELOG.md`, and creates the Git tag (`v0.2.0`) and GitHub release when that PR is merged.
+- Never edit `CHANGELOG.md` or version numbers by hand.
+
+### What each number means
+
+Askesis is an application, not a library. Its public API is:
+
+- the HTTP API contract used by the frontend and other clients;
+- the database schema and its migrations;
+- the configuration and environment variables needed to run it;
+- data export and import formats.
+
+| Bump | When | Examples |
+| --- | --- | --- |
+| MAJOR | A change breaks the public API or an upgrade needs manual action | Remove or rename an endpoint or field; a migration that needs manual data steps; a new required environment variable with no default |
+| MINOR | New functionality that stays backward compatible | A new endpoint; a new Daimon capability; a new optional setting |
+| PATCH | Backward-compatible fixes | A bug fix; a security patch; a performance improvement |
+
+`docs`, `refactor`, `test`, `ci`, `build` and `chore` commits do not produce a release.
+
+### The 0.x phase
+
+- While the version is `0.x`, the API is not stable: breaking changes and new features bump MINOR (`0.3.0` → `0.4.0`), and fixes bump PATCH.
+- `1.0.0` is released when the MVP (Phase 1) is in daily use and the HTTP API is documented with OpenAPI. To release it, add the footer `Release-As: 1.0.0` to a commit on `main`.
+
+### One version for the whole repository
+
+- The API, the Daimon agent and the frontend share one version.
+- Container images are tagged with the version and the commit SHA, for example `askesis-api:0.4.1` and `askesis-api:sha-1a2b3c4`.
+- If components start releasing independently, switch release-please to one version per package.
+
+## Pull requests
+
+- Title follows Conventional Commits (it becomes the squash commit).
+- One logical change per PR; prefer small PRs.
+- Keep `Closes ASK-12` in the description (the template has it), so Linear closes the issue on merge.
+
+## Local setup
+
+Requires the .NET 10 SDK and the [GitHub CLI](https://cli.github.com) (`gh auth login`). There are no Git hooks to install: the rules are enforced in CI.
+
+## Linear and GitHub
+
+Linear's GitHub integration links issues, branches and pull requests and moves issues through *In Progress*, *In Review* and *Done*. The settings are recorded in [ADR-0010](../docs/adr/0010-linear-github-integration.md).
+
+## Engineering standards
+
+How quality is handled at every level, from versioning to observability and agent evals: [docs/engineering-standards.md](../docs/engineering-standards.md).
+
+## Architecture decisions
+
+Significant decisions are recorded as ADRs in [`docs/adr/`](../docs/adr/), using the [template](../docs/adr/0000-template.md).
