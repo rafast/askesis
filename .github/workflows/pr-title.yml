@@ -1,0 +1,43 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            test
+            docs
+            build
+            ci
+            chore
+            revert
+            security
+          requireScope: false
+          scopes: |
+            api
+            daimon
+            ingestion
+            domain
+            db
+            web
+            infra
+            ci
+            docs
+            deps
+          subjectPattern: ^(?![A-Z][a-z]).{1,72}$
+          subjectPatternError: The summary must not start with a capitalized word (acronyms such as API are fine) and must be at most 72 characters.

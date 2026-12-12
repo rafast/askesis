@@ -29,21 +29,38 @@ Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
 
 Details in [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/adr/).
 
+## How this project is built
+
+The engineering standards, from versioning to observability and agent evals, are in [docs/engineering-standards.md](docs/engineering-standards.md).
+
+## Getting started
+
+Requires the .NET 10 SDK and the GitHub CLI.
+
+```bash
+git clone https://github.com/rafast/askesis.git
+cd askesis
+```
+
+## Contributing
+
+Branch names, commit messages, versioning and pull request rules are in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
 ## Repository layout
 
 ```
 askesis/
-├── docs/            Architecture and decision records (ADRs)
 ├── src/
-│   ├── backend/     .NET solution (API, Daimon agent, ingestion)
-│   └── frontend/    React app
-├── tests/           Cross-cutting and end-to-end tests
+│   ├── backend/        .NET solution (API, Daimon agent, ingestion)
+│   └── frontend/       React app
+├── tests/              Cross-cutting and end-to-end tests
 ├── infra/
-│   ├── k8s/         Kubernetes manifests (base + staging/production overlays)
-│   ├── ansible/     Server provisioning and hardening
-│   └── docker/      Container build files
-├── scripts/         Developer scripts
-└── .github/         CI workflows
+│   ├── k8s/            Kubernetes manifests (base + staging/production overlays)
+│   ├── ansible/        Server provisioning and hardening
+│   └── docker/         Container build files
+├── docs/               Architecture, engineering standards and ADRs
+├── scripts/            Helper scripts
+└── .github/            CI workflows, release automation, templates, CONTRIBUTING
 ```
 
 ## Disclaimer
