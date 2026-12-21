@@ -51,14 +51,14 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 
 | Layer | Scope | Tools | Status |
 | --- | --- | --- | --- |
-| Unit | Domain rules, parsing, recommendation logic | xUnit, fakes at the ports | Planned (Phase 1) |
+| Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | Planned (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | Planned (Phase 1) |
 | Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, contract tests | Planned (Phase 2) |
-| End-to-end | Critical flows: daily check-in, training recommendation | Playwright | Planned (Phase 2) |
+| End-to-end | Critical flows: daily check-in, daily readiness | Playwright | Planned (Phase 2) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
 
 - External systems (Garmin, the LLM provider, the clock) sit behind interfaces and are replaced by **fakes** in tests, so tests are fast and deterministic.
-- Coverage is reported in CI as a signal, not a goal; the domain and the recommendation logic must be fully covered by meaningful tests.
+- Coverage is reported in CI as a signal, not a goal; the domain and the readiness engine must be fully covered by meaningful tests.
 
 ## 5. Security (DevSecOps)
 
@@ -91,7 +91,7 @@ The application handles personal health data, so security is designed in, not ad
 - **Structured logs** with correlation IDs; personal and health data are scrubbed before logging.
 - **LLM observability:** every model call records model, prompt version, tokens, latency, cost and tool calls, following the OpenTelemetry GenAI semantic conventions.
 - **SLOs with error budgets.** Initial targets, to be adjusted with real data:
-  - The daily recommendation is ready by 07:00 on 99% of days.
+  - The daily readiness is ready by 07:00 on 99% of the days when the watch has synced by then.
   - API requests succeed 99.5% of the time over 30 days.
   - Wearable data for the previous night is ingested within 2 hours of waking.
 - **Alerts on error budget burn**, not on every spike.
@@ -106,11 +106,11 @@ The Daimon's behavior is tested like code. A prompt, model or tool change that m
   - Reports pain → no intense training; suggests a professional if it persists.
   - Red-flag symptoms (such as chest pain) → stop exercise and seek medical care.
 - **Graders**, from cheapest to most expensive:
-  1. Deterministic checks: output schema, recommendation category, required justification, forbidden content (diagnoses, medication advice).
+  1. Deterministic checks: output schema, readiness category, required justification, forbidden content (diagnoses, medication advice).
   2. Model-graded rubric for justification quality and tone.
   3. Human review of a sample before each release.
 - **Gates:** safety scenarios must pass 100%; quality scores may not drop below the last release.
-- **Online signals:** feedback on each recommendation and override rate, tracked per prompt version.
+- **Online signals:** feedback on each readiness and the override rate, tracked per prompt version and rules version.
 
 ## 10. Responsible AI
 

@@ -5,14 +5,17 @@ https://claude.ai/artifact/8LLSfTyjTibyB4sXWwW7op
 
 ## Summary
 
-- **MVP:** Daimon reads sleep, Body Battery, stress, resting heart rate, HRV and activities, runs a daily check-in (Prosoche) and recommends the day's training with guardrails (no medical advice).
-- **Application:** modular .NET monolith + React frontend, PostgreSQL, LLM behind a provider interface, wearable data behind a data-source interface.
-- **Wearable data:** Garmin Connect Personal API, pulled once a day by the ingestion worker ([ADR-0008](adr/0008-garmin-personal-api.md)). The Business Developer Program is a future step for multiple users.
+- **MVP:** Daimon reads sleep, Body Battery, stress, resting heart rate, HRV and activities, runs an optional daily check-in (Prosoche) and recommends the day's readiness: push, easy or rest. The user can also ask the Daimon about their own data. Guardrails: no medical advice.
+- **Readiness:** a deterministic rules engine decides and the LLM explains, with a personal baseline, conservative caps and fixed red-flag rules ([ADR-0011](adr/0011-daily-readiness.md)).
+- **Agent:** the Daimon uses deterministic tools in process; a read-only MCP server exposes the same tools to external AI clients over Tailscale. The domain uses vendor-neutral canonical metrics ([ADR-0012](adr/0012-daimon-agent-architecture.md)).
+- **Application:** modular .NET monolith + React frontend (installable as a PWA), PostgreSQL, LLM through Microsoft.Extensions.AI, wearable data behind a data-source interface. The product is in English.
+- **Domain language:** [GLOSSARY.md](../GLOSSARY.md).
+- **Wearable data:** Garmin Connect Personal API, pulled every morning by the ingestion worker until last night's data arrives ([ADR-0008](adr/0008-garmin-personal-api.md), [ADR-0011](adr/0011-daily-readiness.md)). The Business Developer Program is a future step for multiple users.
 - **Infrastructure:** Ryzen 7 5700G (16 GB) as production; iMac mid 2011 (i5, 12 GB) for staging, monitoring and backups.
 
 ## Roadmap
 
 1. **Phase 0 — Foundation:** repository and ADRs, server hardening, k3s and tunnel, base CI pipeline.
-2. **Phase 1 — MVP:** metrics ingestion, daily check-in, training of the day, guardrails.
-3. **Phase 2 — Quality:** agent evals, observability, DAST and backups, README and demo.
-4. **Phase 3 — Expansion:** nutrition, mental health (Ataraxia), mobile app.
+2. **Phase 1 — MVP:** metrics ingestion, daily check-in, readiness engine, conversation about your own data, guardrails, read-only MCP server.
+3. **Phase 2 — Quality:** agent evals, observability, DAST and backups, push notifications, README and demo.
+4. **Phase 3 — Expansion:** goals and long-term memory, nutrition guidance, workout creation (.FIT files first; sending to the watch needs Garmin's Business program), more wearables, mental health (Ataraxia), mobile app.

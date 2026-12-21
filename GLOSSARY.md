@@ -1,0 +1,50 @@
+# Glossary
+
+The language of the Askesis domain. Code, documentation and the Daimon use these terms with these meanings. When a term changes, update it here first.
+
+## Product
+
+| Term | Meaning |
+| --- | --- |
+| **Askesis** | The app. Greek for training or practice. |
+| **Daimon** | The AI agent. It explains the readiness and answers questions about the user's own data. |
+| **Prosoche** | The daily check-in. Greek for attention to oneself. |
+| **Ataraxia** | The future mental health module. |
+
+## Readiness
+
+| Term | Meaning |
+| --- | --- |
+| **Readiness** | How hard the user can train today. Computed once a day by the readiness engine ([ADR-0011](docs/adr/0011-daily-readiness.md)). |
+| **Readiness category** | The result of the readiness: Push, Easy or Rest. |
+| **Push** | Recovery supports a hard session today. |
+| **Easy** | Train lightly: low intensity or short duration. |
+| **Rest** | No training today, or only gentle movement. |
+| **Readiness engine** | The deterministic C# rules that compute the readiness. The LLM never changes its result. |
+| **Rules version** | The version of the engine's rules and thresholds, stored with every readiness. |
+| **Factor** | One reason that weighed in the readiness, such as "HRV 12% below your baseline". |
+| **Cap** | A limit on the readiness category, such as "at most Easy" during calibration or after hard sessions. |
+| **Baseline** | The user's own normal value for a metric, from a rolling window of past days. |
+| **Calibration period** | The first 14 days of data, while the baseline forms. Readiness is capped at Easy. |
+| **Hard session** | An activity with high intensity or load. Two hard sessions in 48 hours cap the day at Easy. |
+| **Red flag** | A check-in answer that overrides the engine, such as chest pain or fever. Always leads to Rest. |
+| **Override** | The user's record that they disagree with a readiness, and what they did instead. It does not change the readiness. |
+
+## Data
+
+| Term | Meaning |
+| --- | --- |
+| **Data source** | Where wearable data comes from, such as the Garmin Personal API. One adapter per source ([ADR-0007](docs/adr/0007-wearable-data-source.md)). |
+| **Canonical metric** | A vendor-neutral metric used by the domain: sleep, overnight HRV, resting heart rate, stress, energy. Each value records its source. |
+| **Optional metric** | A canonical metric that only some sources provide, such as Body Battery. Nothing required depends on it. |
+| **Raw payload** | The data exactly as a source returned it, kept for reprocessing. |
+| **Data completeness** | Which metrics arrived for a day and which are missing. |
+| **Check-in** | The user's answers in Prosoche: sleep quality, energy, soreness, pain, stress or mood, illness. Optional; can only lower the readiness. |
+
+## Agent
+
+| Term | Meaning |
+| --- | --- |
+| **Tool** | A deterministic function the Daimon can call, such as `get_readiness` or `get_daily_metrics`. The LLM sees only what tools return ([ADR-0012](docs/adr/0012-daimon-agent-architecture.md)). |
+| **MCP server** | A read-only adapter that exposes the same tools to external AI clients. |
+| **Eval scenario** | A versioned input with its expected behavior, used to test the Daimon in CI. |

@@ -27,7 +27,7 @@ Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
 - **Security:** gitleaks, SAST, Trivy, SBOM (Syft), signed images (cosign), DAST (OWASP ZAP)
 - **Observability:** Prometheus, Grafana, Loki
 
-Details in [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/adr/).
+Details in [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr/) and the [glossary](GLOSSARY.md).
 
 ## How this project is built
 
