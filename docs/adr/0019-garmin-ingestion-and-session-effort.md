@@ -1,6 +1,6 @@
 # ADR-0019: Garmin ingestion and the effort of a session
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0021](0021-production-platform.md)
 - **Date:** 2026-12-22
 
 ## Context

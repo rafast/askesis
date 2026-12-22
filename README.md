@@ -23,9 +23,9 @@ Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
 - **Frontend:** React + TypeScript
 - **Database:** PostgreSQL
 - **LLM:** external API behind a provider interface (local models optional)
-- **Infrastructure:** self-hosted homelab — k3s, GitOps, Cloudflare Tunnel, Tailscale
+- **Infrastructure:** self-hosted homelab — Proxmox VE, k3s, GitOps (Argo CD), Cloudflare Tunnel, Tailscale
 - **Security:** gitleaks, CodeQL, Trivy, SBOM (Syft), signed images (cosign), DAST (OWASP ZAP)
-- **Observability:** Prometheus, Grafana, Loki
+- **Observability:** VictoriaMetrics, Grafana, Loki
 
 Details in [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr/) and the [glossary](GLOSSARY.md).
 
@@ -86,8 +86,7 @@ askesis/
 │   └── frontend/       React app
 ├── tests/              Cross-cutting and end-to-end tests
 ├── infra/
-│   ├── k8s/            Kubernetes manifests (base + staging/production overlays)
-│   ├── ansible/        Server provisioning and hardening
+│   ├── k8s/            Kubernetes manifests (base + production overlay)
 │   └── docker/         Container build files
 ├── docs/               Architecture, engineering standards, ADRs and agent docs
 ├── scripts/            Helper scripts
