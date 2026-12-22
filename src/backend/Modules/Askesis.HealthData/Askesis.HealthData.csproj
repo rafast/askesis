@@ -3,6 +3,14 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../Askesis.SharedKernel/Askesis.SharedKernel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Nothing public starts the ingestion, so its tests call it directly. -->
+    <InternalsVisibleTo Include="Askesis.HealthData.Tests" />
   </ItemGroup>
 </Project>

@@ -36,7 +36,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 builder.Services
-    .AddHealthDataModule()
+    .AddHealthDataModule(connectionString)
     .AddProsocheModule(connectionString)
     .AddReadinessModule()
     .AddDaimonModule();

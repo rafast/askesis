@@ -7,6 +7,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Askesis.ArchitectureTests/Askesis.ArchitectureTests.csproj" />
+    <Project Path="tests/Askesis.HealthData.Tests/Askesis.HealthData.Tests.csproj" />
     <Project Path="tests/Askesis.Host.Tests/Askesis.Host.Tests.csproj" />
     <Project Path="tests/Askesis.Prosoche.Tests/Askesis.Prosoche.Tests.csproj" />
     <Project Path="tests/Askesis.SharedKernel.Tests/Askesis.SharedKernel.Tests.csproj" />
