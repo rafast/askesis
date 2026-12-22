@@ -2,15 +2,18 @@
 //
 //   GARMIN_API_KEY=$(security find-generic-password -s askesis-garmin-api-key -w) dotnet run scripts/garmin-probe.cs
 //
-// Add "-- activities" at the end to check only the activity details, with fewer requests.
+// Add "-- activities" at the end to check only the activity details, or "-- workout" to compare the plan and the sets of
+// the latest strength training. Both send fewer requests.
 //
 // The command reads the key from the macOS Keychain, so it never shows up in the shell history. The report has field
 // names, types and counts. It never prints a value, because the values are health data.
 
 #:property PublishAot=false
 
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO.Compression;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -48,12 +51,20 @@ try
 {
     Console.WriteLine("# Garmin Personal API probe\n\nField names, types and counts only. No values.");
     await AuthenticateAsync();
-    if (args is not ["activities"])
+    switch (args)
     {
-        await ProbeAsync();
+        case ["workout"]:
+            await ProbeWorkoutAsync();
+            break;
+        case ["activities"]:
+            await ProbeActivityDetailsAsync();
+            break;
+        default:
+            await ProbeAsync();
+            await ProbeActivityDetailsAsync();
+            break;
     }
 
-    await ProbeActivityDetailsAsync();
     return 0;
 }
 catch (ProbeStoppedException stopped)
@@ -156,6 +167,75 @@ async Task ProbeActivityDetailsAsync()
         Console.WriteLine($"Effort: in {effort.Count} of {ids.Count}, {Scale(effort, step: 10)}.");
         PrintTable(fields);
     }
+}
+
+// Compares the workout planned in Garmin Connect with the sets recorded on the watch, for the latest strength training.
+async Task ProbeWorkoutAsync()
+{
+    var today = DateOnly.FromDateTime(DateTime.Now);
+    using var answer = await GetAsync(
+        $"/activitylist-service/activities/search/activities?start=0&limit=50&startDate={Iso(today.AddDays(-30))}&endDate={Iso(today)}");
+    var latest = (answer.Json?.RootElement is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToList() : [])
+        .Where(activity => TypeKey(activity).Contains("strength", StringComparison.Ordinal))
+        .OrderByDescending(activity => Text(activity, "startTimeLocal"), StringComparer.Ordinal)
+        .FirstOrDefault();
+    if (latest.ValueKind == JsonValueKind.Undefined)
+    {
+        throw new ProbeStoppedException("no strength training in the last 30 days.");
+    }
+
+    var isToday = Text(latest, "startTimeLocal")?.StartsWith(Iso(today), StringComparison.Ordinal) == true;
+    Console.WriteLine($"\nLatest strength training is from today: {(isToday ? "yes" : "no")}.");
+    var id = latest.GetProperty("activityId").GetInt64();
+
+    using var plan = await GetAsync($"/activity-service/activity/{id}/workouts");
+    Console.WriteLine($"\n## Planned workout\n\n{plan.Summary}");
+    PrintFields(plan.Json);
+    var steps = plan.Json?.RootElement is { ValueKind: JsonValueKind.Array } workouts
+        ? workouts.EnumerateArray()
+            .Where(workout => workout.TryGetProperty("steps", out var value) && value.ValueKind == JsonValueKind.Array)
+            .SelectMany(workout => workout.GetProperty("steps").EnumerateArray())
+            .ToList()
+        : [];
+    Console.WriteLine();
+    foreach (var name in new[] { "intensity", "durationType", "targetType" })
+    {
+        var kinds = steps.Select(step => Text(step, name)).Where(kind => kind is not null && Regex.IsMatch(kind, "^[A-Z_]+$"));
+        Console.WriteLine($"- `{name}`: {string.Join(", ", kinds.GroupBy(kind => kind).Select(kind => $"{kind.Key} ({kind.Count()})"))}");
+    }
+
+    using var file = await GetAsync($"/download-service/files/activity/{id}");
+    Console.WriteLine($"\n## Activity file\n\n{file.Summary}");
+    if (!file.IsSuccess)
+    {
+        return;
+    }
+
+    var messages = FitFile.Read(FitFile.Unzip(file.Body))
+        ?? throw new ProbeStoppedException("the activity file is not a FIT file this script can read.");
+    foreach (var (name, number) in new[] { ("workout", 26), ("workout step", 27), ("exercise title", 264), ("set", 225) })
+    {
+        Console.WriteLine($"- {name} messages: {messages.Count(message => message.Number == number)}");
+    }
+
+    var sets = messages.Where(message => message.Number == FitFile.Set).ToList();
+    var active = sets.Where(set => set.Values.GetValueOrDefault(FitFile.SetType) == 1).ToList();
+    Console.WriteLine($"\nSets: {active.Count} active and {sets.Count - active.Count} of rest.\n");
+    Console.WriteLine("| Field | Active sets | Rest |\n| --- | --- | --- |");
+    foreach (var (name, field) in new[] { ("duration", 0), ("repetitions", 3), ("weight", 4), ("exercise", 7), ("planned step", FitFile.PlannedStep) })
+    {
+        Console.WriteLine($"| {name} | {Filled(active, field)} | {Filled(sets.Except(active).ToList(), field)} |");
+    }
+
+    var planned = steps
+        .Where(step => Text(step, "exerciseCategory") is not null && Text(step, "intensity") != "REST")
+        .Select(step => step.TryGetProperty("stepIndex", out var index) && index.TryGetInt64(out var value) ? value : -1)
+        .ToHashSet();
+    var done = active.Where(set => set.Values.ContainsKey(FitFile.PlannedStep)).Select(set => set.Values[FitFile.PlannedStep]).ToHashSet();
+    Console.WriteLine($"\nPlanned exercises with at least one set: {planned.Count(done.Contains)} of {planned.Count}.");
+    Console.WriteLine($"Steps with a set that are not in the plan: {done.Count(step => !planned.Contains(step))}.");
+
+    static string Filled(List<FitMessage> sets, int field) => $"{sets.Count(set => set.Values.ContainsKey(field))} of {sets.Count}";
 }
 
 async Task AuthenticateAsync()
@@ -401,3 +481,140 @@ internal sealed class Field
 }
 
 internal sealed class ProbeStoppedException(string message) : Exception(message);
+
+internal sealed record FitMessage(int Number, IReadOnlyDictionary<int, long> Values);
+
+/// <summary>Reads the integer fields of a FIT file, which is all the sets of a workout use.</summary>
+internal static class FitFile
+{
+    public const int Set = 225;
+    public const int SetType = 5;
+    public const int PlannedStep = 11;
+
+    public static byte[] Unzip(byte[] body)
+    {
+        if (body is not [(byte)'P', (byte)'K', ..])
+        {
+            return body;
+        }
+
+        using var archive = new ZipArchive(new MemoryStream(body));
+        var entry = archive.Entries.FirstOrDefault(entry => entry.Name.EndsWith(".fit", StringComparison.OrdinalIgnoreCase));
+        if (entry is null)
+        {
+            return [];
+        }
+
+        using var content = entry.Open();
+        using var copy = new MemoryStream();
+        content.CopyTo(copy);
+        return copy.ToArray();
+    }
+
+    public static List<FitMessage>? Read(byte[] file)
+    {
+        if (file.Length < 14 || !file.AsSpan(8, 4).SequenceEqual(".FIT"u8))
+        {
+            return null;
+        }
+
+        var messages = new List<FitMessage>();
+        var definitions = new Dictionary<int, Definition>();
+        var position = (int)file[0];
+        var end = Math.Min(file.Length, position + BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(4)));
+        try
+        {
+            while (position < end)
+            {
+                var header = file[position++];
+                var hasShortTime = (header & 0x80) != 0;
+                if (!hasShortTime && (header & 0x40) != 0)
+                {
+                    definitions[header & 0x0F] = ReadDefinition(file, ref position, hasDeveloperFields: (header & 0x20) != 0);
+                    continue;
+                }
+
+                var definition = definitions[hasShortTime ? (header >> 5) & 0x03 : header & 0x0F];
+                var values = new Dictionary<int, long>();
+                foreach (var (number, size, type) in definition.Fields)
+                {
+                    if (Value(file.AsSpan(position, size), type, definition.IsBigEndian) is { } value)
+                    {
+                        values[number] = value;
+                    }
+
+                    position += size;
+                }
+
+                position += definition.DeveloperBytes;
+                messages.Add(new FitMessage(definition.Number, values));
+            }
+        }
+        catch (Exception exception) when (exception is IndexOutOfRangeException or ArgumentOutOfRangeException or KeyNotFoundException)
+        {
+            return null;
+        }
+
+        return messages;
+    }
+
+    private static Definition ReadDefinition(byte[] file, ref int position, bool hasDeveloperFields)
+    {
+        var isBigEndian = file[position + 1] == 1;
+        var number = file.AsSpan(position + 2, 2);
+        var fields = new (int Number, int Size, int Type)[file[position + 4]];
+        position += 5;
+        for (var i = 0; i < fields.Length; i++, position += 3)
+        {
+            fields[i] = (file[position], file[position + 1], file[position + 2] & 0x1F);
+        }
+
+        var developerBytes = 0;
+        if (hasDeveloperFields)
+        {
+            var count = file[position++];
+            for (var i = 0; i < count; i++, position += 3)
+            {
+                developerBytes += file[position + 1];
+            }
+        }
+
+        return new Definition(
+            isBigEndian ? BinaryPrimitives.ReadUInt16BigEndian(number) : BinaryPrimitives.ReadUInt16LittleEndian(number),
+            isBigEndian,
+            fields,
+            developerBytes);
+    }
+
+    // The first integer of the field, or null when it is empty (the highest value of its type) or not an integer.
+    private static long? Value(ReadOnlySpan<byte> bytes, int type, bool isBigEndian)
+    {
+        var (size, empty) = type switch
+        {
+            0 or 2 => (1, 0xFFL),
+            1 => (1, 0x7FL),
+            3 => (2, 0x7FFFL),
+            4 => (2, 0xFFFFL),
+            5 => (4, 0x7FFFFFFFL),
+            6 => (4, 0xFFFFFFFFL),
+            10 => (1, 0L),
+            11 => (2, 0L),
+            12 => (4, 0L),
+            _ => (0, 0L),
+        };
+        if (size == 0 || bytes.Length < size)
+        {
+            return null;
+        }
+
+        long value = 0;
+        for (var i = 0; i < size; i++)
+        {
+            value = (value << 8) | bytes[isBigEndian ? i : size - 1 - i];
+        }
+
+        return value == empty ? null : value;
+    }
+
+    private sealed record Definition(int Number, bool IsBigEndian, (int Number, int Size, int Type)[] Fields, int DeveloperBytes);
+}
