@@ -12,6 +12,7 @@ The [official documentation](https://developer.garmin.com/gc-developer-program/p
 | Range per request | Documented: sleep and Body Battery 31 days, stress 28 days, daily summaries 1 year. HRV has no documented limit and accepted 365 days. |
 | History | Sleep, HRV and daily summaries exist for one year ago. Nothing came for two years ago; the probe cannot tell whether the limit is Garmin's or the account's. |
 | Last night's data | Sleep and HRV for the current day were there at 12:18. How early they arrive after waking up is still open. |
+| A new activity | It takes some minutes to arrive. A workout the user had just synced was missing at 12:53 and there at 12:58. |
 
 ## Connection
 
@@ -41,11 +42,11 @@ The effort values fit a scale from 0 to 100 in steps of 10, and the feel values 
 
 ## Planned workout and sets done
 
-Checked with one strength training that followed a workout planned in Garmin Connect.
+Checked with two strength trainings that followed workouts planned in Garmin Connect.
 
 - **The plan** has the exercise, the repetitions or time, the rest and the notes of each step. Repeated sets are one step of type `REPEAT_UNTIL_STEPS_CMPLT`. The planned weight came empty.
 - **The sets done** are only in the original activity file, a zip with one FIT file. Each `set` message (number 225) has the duration, whether it was active or rest, the exercise and the repetitions. The weight is missing in some active sets.
-- **Each set points to its planned step** (`wkt_step_index` in the file, `stepIndex` in the plan). Every planned exercise had a set, and no set was outside the plan, so the two can be compared.
+- **Sets point to their planned step** (`wkt_step_index` in the file, `stepIndex` in the plan). Every planned exercise had a set, so the two can be compared. A set can also come without a planned step.
 
 ## Traps for the adapter
 
