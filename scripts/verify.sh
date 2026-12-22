@@ -2,7 +2,7 @@
 # Verifies the repository. Agents, developers and CI run this same script (ADR-0017).
 #
 #   scripts/verify.sh --fast   build, formatting, architecture and unit tests; needs no Docker
-#   scripts/verify.sh          everything: also integration tests and the frontend build, once they exist
+#   scripts/verify.sh          everything: also the integration tests, which need Docker
 set -euo pipefail
 
 usage() {
@@ -56,6 +56,12 @@ HINT
 run "Restore" restore
 run "Build with zero warnings" dotnet build "$solution" --configuration Release --no-restore
 run "Formatting (fix with: dotnet format $solution)" dotnet format "$solution" --no-restore --verify-no-changes
-run "Architecture and unit tests" dotnet test --solution "$solution" --configuration Release --no-build
+
+tests=(dotnet test --solution "$solution" --configuration Release --no-build)
+if [ "$mode" = fast ]; then
+  run "Architecture and unit tests" "${tests[@]}" --filter-not-trait Category=Integration
+else
+  run "Architecture, unit and integration tests" "${tests[@]}"
+fi
 
 printf '\nverify (%s): PASSED\n' "$mode"

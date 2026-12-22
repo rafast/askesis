@@ -52,9 +52,9 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 
 | Layer | Scope | Tools | Status |
 | --- | --- | --- | --- |
-| Architecture | Module boundaries of [ADR-0013](adr/0013-module-boundaries.md) | xUnit, NetArchTest | In place |
+| Architecture | Module boundaries of [ADR-0013](adr/0013-module-boundaries.md), schema ownership of [ADR-0014](adr/0014-data-model-and-persistence.md) and missing migrations | xUnit, NetArchTest | In place |
 | Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | In place, grows with the domain (Phase 1) |
-| Integration | API with a real PostgreSQL | xUnit, Testcontainers | Planned (Phase 1) |
+| Integration | API with a real PostgreSQL | xUnit, Testcontainers | In place, grows with each module (Phase 1) |
 | Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, TypeScript client regenerated in CI and checked for drift ([ADR-0015](adr/0015-api-contract-and-access.md)) | Planned (Phase 1) |
 | End-to-end | Critical flows: daily check-in, daily readiness | Playwright | Planned (Phase 2) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |

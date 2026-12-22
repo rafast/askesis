@@ -53,7 +53,11 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 | **Optional metric** | A canonical metric that only some sources provide, such as Body Battery. Nothing required depends on it. |
 | **Raw payload** | The data exactly as a source returned it, kept for reprocessing. |
 | **Data completeness** | Which metrics arrived for a day and which are missing. |
-| **Check-in** | The user's answers in Prosoche: sleep quality, energy, soreness, pain, stress or mood, illness. Optional, at most one per local day, editable that day; can only lower the readiness. |
+| **Check-in** | The user's answers in Prosoche: sleep quality, energy, mood, soreness, pain and symptoms ([ADR-0018](docs/adr/0018-check-in-answers.md)). Optional, at most one per local day, editable that day; can only lower the readiness. |
+| **Mood** | The check-in's answer about stress or mood, from 1 (very stressed or low) to 5 (calm and well). |
+| **Soreness** | Muscle soreness from training, with its intensity and body areas. |
+| **Pain** | Pain other than soreness, such as in a joint or an injury, with its intensity and body areas. Chest pain is a symptom, not a pain. |
+| **Symptom** | A sign of illness from a closed list, such as fever or cough. Some symptoms are red flags. |
 | **Synthetic data source** | A data source that generates fake data, used by the public demo ([ADR-0015](docs/adr/0015-api-contract-and-access.md)). |
 
 ## Agent

@@ -1,0 +1,22 @@
+# Local development database. It is reachable only from this machine and has no password.
+name: askesis
+
+services:
+  postgres:
+    # Keep the major version in step with PostgresImage in the integration tests.
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: askesis
+      POSTGRES_USER: askesis
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, askesis]
+      interval: 2s
+      retries: 15
+
+volumes:
+  postgres:

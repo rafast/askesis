@@ -37,16 +37,17 @@ Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGEN
 
 ## Getting started
 
-Requires the .NET 10 SDK and the GitHub CLI.
+Requires the .NET 10 SDK, Docker and the GitHub CLI.
 
 ```bash
 git clone https://github.com/rafast/askesis.git
 cd askesis
 scripts/verify.sh
+docker compose up -d --wait
 dotnet run --project src/backend/Askesis.Host
 ```
 
-`scripts/verify.sh` builds the solution and runs every check CI runs. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
+`scripts/verify.sh` builds the solution and runs every check CI runs. `docker compose` starts a local PostgreSQL, and the host creates the tables when it starts in development. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
 
 ## Contributing
 
@@ -67,6 +68,7 @@ askesis/
 ├── docs/               Architecture, engineering standards, ADRs and agent docs
 ├── scripts/            Helper scripts
 ├── .github/            CI workflows, release automation, templates, CONTRIBUTING
+├── compose.yml         Local development database
 ├── AGENTS.md           Instructions for coding agents (CLAUDE.md points to it)
 └── GLOSSARY.md         Domain language
 ```

@@ -24,3 +24,6 @@ dotnet_diagnostic.CA1707.severity = none
 [src/backend/Askesis.SharedKernel/IDomainEventHandler.cs]
 # The rule reserves the suffix for .NET event delegates; here it handles domain events.
 dotnet_diagnostic.CA1711.severity = none
+
+[src/backend/Modules/**/Migrations/*.cs]
+generated_code = true
