@@ -9,7 +9,7 @@ These rules keep the history readable, releases automatic and `main` always depl
 1. Pick or create a Linear issue describing the change.
 2. In Linear, use **Copy git branch name** (Cmd/Ctrl+Shift+.) and create a short-lived branch from `main`: `git switch -c ask-12-daily-check-in`.
 3. Open the pull request with `gh pr create` (add `--draft` to open it early). Its title follows Conventional Commits.
-4. CI must pass: tests, security scans and the PR title check.
+4. CI must pass: `verify`, `gitleaks`, CodeQL and the PR title check.
 5. **Squash and merge.** The PR title becomes the commit message on `main`.
 6. Delete the branch.
 
@@ -78,6 +78,7 @@ The scope is optional when a change spans several areas. The allowed types and s
 - Versions follow [SemVer](https://semver.org): `MAJOR.MINOR.PATCH`, starting at `0.1.0`.
 - Releases are automated by [release-please](https://github.com/googleapis/release-please): it reads the commits on `main`, opens a release PR with the next version and the `CHANGELOG.md`, and creates the Git tag (`v0.2.0`) and GitHub release when that PR is merged.
 - Never edit `CHANGELOG.md` or version numbers by hand.
+- CI does not start by itself on the release PR, because a workflow opened it with its own token. Close and reopen the PR to run the checks.
 
 ### What each number means
 
