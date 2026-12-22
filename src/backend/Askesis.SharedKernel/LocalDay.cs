@@ -18,6 +18,8 @@ public readonly record struct LocalDay(DateOnly Date) : IComparable<LocalDay>
         return FromInstant(timeProvider.GetUtcNow(), userTimeZone);
     }
 
+    public LocalDay AddDays(int days) => new(Date.AddDays(days));
+
     public int CompareTo(LocalDay other) => Date.CompareTo(other.Date);
 
     public static bool operator <(LocalDay left, LocalDay right) => left.CompareTo(right) < 0;

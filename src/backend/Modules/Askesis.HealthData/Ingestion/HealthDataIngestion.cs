@@ -31,7 +31,7 @@ internal sealed class HealthDataIngestion(
             row.Value = value.Value;
         }
 
-        AddPayloads(source, reading.Payloads, now);
+        await StorePayloadsAsync(source, reading.Payloads, now, cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
         database.ChangeTracker.Clear();
     }
@@ -54,7 +54,7 @@ internal sealed class HealthDataIngestion(
             var now = timeProvider.GetUtcNow();
             var day = LocalDay.FromInstant(activity.StartedAt, userTimeZone);
             database.Activities.Add(ActivityRow.Create(activity, day, source.Name, now));
-            AddPayloads(source, payloads, now);
+            await StorePayloadsAsync(source, payloads, now, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
             database.ChangeTracker.Clear();
             added++;
@@ -63,6 +63,25 @@ internal sealed class HealthDataIngestion(
         return added;
     }
 
-    private void AddPayloads(IHealthDataSource source, IReadOnlyList<Payload> payloads, DateTimeOffset now) =>
-        database.RawPayloads.AddRange(payloads.Select(payload => RawPayloadRow.Create(payload, source.Name, now)));
+    /// <summary>Only the latest answer of each period is kept, because the same period is read many times (ADR-0020).</summary>
+    private async Task StorePayloadsAsync(
+        IHealthDataSource source, IReadOnlyList<Payload> payloads, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        foreach (var payload in payloads)
+        {
+            var row = await database.RawPayloads.SingleOrDefaultAsync(
+                row => row.Source == source.Name
+                    && row.Endpoint == payload.Endpoint
+                    && row.FirstDay == payload.FirstDay
+                    && row.LastDay == payload.LastDay,
+                cancellationToken);
+            if (row is null)
+            {
+                row = RawPayloadRow.Create(payload, source.Name, now);
+                database.RawPayloads.Add(row);
+            }
+
+            row.Replace(payload, now);
+        }
+    }
 }

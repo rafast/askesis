@@ -53,4 +53,6 @@ Checked with two strength trainings that followed workouts planned in Garmin Con
 - **Resting heart rate has a silent fallback.** In the daily summaries, `heartRate.restingValue` is documented as the day's lowest heart rate when there is no resting value, and nothing in the answer tells them apart. `restingHeartRate` in `/usersummary-service/usersummary/daily` has no such note, but answers one day per request; the probe did not call it.
 - **Activities carry personal data:** the owner's name and photo, the start and end coordinates, the place and a free text title.
 - **`startTimeGMT` and `startTimeLocal` have no offset.** Read the first one as UTC.
+- **Corrections in Garmin Connect may not reach the sets.** The adapter reads them from the original file of the watch. Whether that file changes after an edit was not checked.
+- **Activity types** have a [public list](https://connect.garmin.com/web-translations/activity_types/activity_types.properties). Padel is `paddelball`, the stair stepper is `stair_climbing`, and beach tennis has no type of its own.
 - **Daily summaries already include** stress, Body Battery and heart rate, so one request can replace three.

@@ -27,7 +27,7 @@ internal static class Solution
     public static readonly Module[] Modules =
     [
         new("HealthData", typeof(IHealthDataModule).Assembly, [], "health_data",
-            services => services.AddHealthDataModule(UnusedDatabase)),
+            services => services.AddHealthDataModule(UnusedDatabase, garminApiKey: null)),
         new("Prosoche", typeof(IProsocheModule).Assembly, [], "prosoche",
             services => services.AddProsocheModule(UnusedDatabase)),
         new("Readiness", typeof(IReadinessModule).Assembly, ["HealthData", "Prosoche"], "readiness",

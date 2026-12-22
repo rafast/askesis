@@ -30,6 +30,8 @@ public sealed class AskesisApi : WebApplicationFactory<Program>, IAsyncLifetime
         .UseSetting("ConnectionStrings:Askesis", ConnectionString)
         .UseSetting("Database:MigrateOnStartup", "true")
         .UseSetting("User:TimeZone", "America/Sao_Paulo")
+        // A key in the developer's environment must not bring real data to a test.
+        .UseSetting("Garmin:ApiKey", "")
         .ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
 }
 

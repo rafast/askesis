@@ -11,8 +11,6 @@ namespace Askesis.HealthData.Sources;
 /// </summary>
 internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInfo userTimeZone) : IHealthDataSource
 {
-    private const string Endpoint = "synthetic";
-
     public string Name => "synthetic";
 
     public Task<MetricsReading> ReadMetricsAsync(LocalDay firstDay, LocalDay lastDay, CancellationToken cancellationToken)
@@ -21,7 +19,7 @@ internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInf
         var json = JsonSerializer.SerializeToDocument(
             metrics.Select(value => new { day = value.Day.ToString(), metric = value.Metric.ToString(), value.Value }));
 
-        return Task.FromResult(new MetricsReading(metrics, [Payload.OfJson(Endpoint, firstDay, lastDay, json)]));
+        return Task.FromResult(new MetricsReading(metrics, [Payload.OfJson("metrics", firstDay, lastDay, json)]));
     }
 
     public async IAsyncEnumerable<ActivityReading> ReadActivitiesAsync(
@@ -39,7 +37,7 @@ internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInf
                 && !storedIds.Contains(activity.ExternalId))
             {
                 var json = JsonSerializer.SerializeToDocument(activity);
-                yield return new ActivityReading(activity, [Payload.OfJson(Endpoint, day, day, json)]);
+                yield return new ActivityReading(activity, [Payload.OfJson("activities", day, day, json)]);
             }
         }
     }
@@ -47,7 +45,7 @@ internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInf
     private IEnumerable<LocalDay> Days(LocalDay firstDay, LocalDay lastDay)
     {
         var today = LocalDay.Today(timeProvider, userTimeZone);
-        for (var day = firstDay; day <= lastDay && day <= today; day = Shift(day, 1))
+        for (var day = firstDay; day <= lastDay && day <= today; day = day.AddDays(1))
         {
             yield return day;
         }
@@ -59,7 +57,7 @@ internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInf
         var isWatchWorn = random.NextDouble() > 0.04;
 
         // From about -1, a bad night, to about 1, a good one.
-        var recovery = Between(random, -0.6, 0.8) - (IsHard(Shift(day, -1)) ? 0.5 : 0);
+        var recovery = Between(random, -0.6, 0.8) - (IsHard(day.AddDays(-1)) ? 0.5 : 0);
         MetricValue Value(Metric metric, double value) => new(day, metric, Math.Round(value));
 
         if (isWatchWorn)
@@ -161,6 +159,4 @@ internal sealed class SyntheticDataSource(TimeProvider timeProvider, TimeZoneInf
         new(unchecked((day.Date.DayNumber * 0x5DEECE6) + (salt * 0x3C6EF35F)));
 
     private static double Between(Random random, double low, double high) => low + (random.NextDouble() * (high - low));
-
-    private static LocalDay Shift(LocalDay day, int days) => new(day.Date.AddDays(days));
 }

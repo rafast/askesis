@@ -4,7 +4,10 @@ using Askesis.SharedKernel;
 
 namespace Askesis.HealthData.Persistence;
 
-/// <summary>An answer kept exactly as the source gave it. It can have personal data, so it stays in this module.</summary>
+/// <summary>
+/// The latest answer of the source for an endpoint and a period, exactly as it came (ADR-0020). It can have personal data,
+/// so it stays in this module.
+/// </summary>
 internal sealed class RawPayloadRow
 {
     public required Guid Id { get; init; }
@@ -17,11 +20,11 @@ internal sealed class RawPayloadRow
 
     public required LocalDay LastDay { get; init; }
 
-    public required DateTimeOffset FetchedAt { get; init; }
+    public DateTimeOffset FetchedAt { get; set; }
 
-    public JsonDocument? Json { get; init; }
+    public JsonDocument? Json { get; set; }
 
-    public byte[]? File { get; init; }
+    public byte[]? File { get; set; }
 
     public static RawPayloadRow Create(Payload payload, string source, DateTimeOffset now) => new()
     {
@@ -30,8 +33,8 @@ internal sealed class RawPayloadRow
         Endpoint = payload.Endpoint,
         FirstDay = payload.FirstDay,
         LastDay = payload.LastDay,
-        FetchedAt = now,
-        Json = payload.Json,
-        File = payload.File,
     };
+
+    public void Replace(Payload payload, DateTimeOffset now) =>
+        (Json, File, FetchedAt) = (payload.Json, payload.File, now);
 }

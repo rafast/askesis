@@ -190,7 +190,7 @@ public sealed class IngestionTests(HealthDataDatabase database) : IClassFixture<
     [Fact]
     public async Task Raw_payloads_are_kept_as_they_came()
     {
-        database.Clock.Now = Instant("2026-11-02T09:00:00Z");
+        database.Shared.Clock.Now = Instant("2026-11-02T09:00:00Z");
         using var json = JsonDocument.Parse("""{ "unknownField": [1, 2.50] }""");
         var source = new FakeSource("raw")
         {
@@ -202,13 +202,13 @@ public sealed class IngestionTests(HealthDataDatabase database) : IClassFixture<
         };
 
         await StoreMetricsAsync(source, Day(11, 1), Day(11, 2));
-        var rows = await database.UseAsync<HealthDataDbContext, List<RawPayloadRow>>(context =>
+        var rows = await database.Shared.UseAsync<HealthDataDbContext, List<RawPayloadRow>>(context =>
             context.RawPayloads.Where(row => row.Source == "raw").OrderByDescending(row => row.Endpoint)
                 .ToListAsync(Cancellation));
 
         Assert.Equal(["/sleep", "/file"], rows.Select(row => row.Endpoint));
         Assert.Equal((Day(11, 1), Day(11, 2)), (rows[0].FirstDay, rows[0].LastDay));
-        Assert.Equal(database.Clock.Now, rows[0].FetchedAt);
+        Assert.Equal(database.Shared.Clock.Now, rows[0].FetchedAt);
         Assert.True(JsonElement.DeepEquals(json.RootElement, rows[0].Json!.RootElement));
         Assert.Equal("FIT", Encoding.UTF8.GetString(rows[1].File!));
     }
@@ -216,8 +216,8 @@ public sealed class IngestionTests(HealthDataDatabase database) : IClassFixture<
     [Fact]
     public async Task A_year_of_synthetic_data_is_stored()
     {
-        database.Clock.Now = Instant("2025-12-31T23:30:00Z");
-        var source = new SyntheticDataSource(database.Clock, HealthDataDatabase.SaoPaulo);
+        database.Shared.Clock.Now = Instant("2025-12-31T23:30:00Z");
+        var source = new SyntheticDataSource(database.Shared.Clock, HealthDataDatabase.SaoPaulo);
         var (first, last) = (new LocalDay(new DateOnly(2025, 1, 1)), new LocalDay(new DateOnly(2025, 12, 31)));
 
         await StoreMetricsAsync(source, first, last);
@@ -260,18 +260,18 @@ public sealed class IngestionTests(HealthDataDatabase database) : IClassFixture<
     };
 
     private Task StoreMetricsAsync(IHealthDataSource source, LocalDay first, LocalDay last) =>
-        database.UseAsync<HealthDataIngestion>(ingestion =>
+        database.Shared.UseAsync<HealthDataIngestion>(ingestion =>
             ingestion.StoreMetricsAsync(source, first, last, Cancellation));
 
     private Task<int> StoreActivitiesAsync(IHealthDataSource source, LocalDay first, LocalDay last) =>
-        database.UseAsync<HealthDataIngestion, int>(ingestion =>
+        database.Shared.UseAsync<HealthDataIngestion, int>(ingestion =>
             ingestion.StoreActivitiesAsync(source, first, last, Cancellation));
 
     private Task<IReadOnlyList<DailyMetric>> ReadMetricsAsync(LocalDay first, LocalDay last) =>
-        database.UseAsync<IHealthDataModule, IReadOnlyList<DailyMetric>>(module =>
+        database.Shared.UseAsync<IHealthDataModule, IReadOnlyList<DailyMetric>>(module =>
             module.GetDailyMetricsAsync(first, last, Cancellation));
 
     private Task<IReadOnlyList<Activity>> ReadActivitiesAsync(LocalDay first, LocalDay last) =>
-        database.UseAsync<IHealthDataModule, IReadOnlyList<Activity>>(module =>
+        database.Shared.UseAsync<IHealthDataModule, IReadOnlyList<Activity>>(module =>
             module.GetActivitiesAsync(first, last, Cancellation));
 }

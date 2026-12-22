@@ -13,6 +13,8 @@ internal sealed class HealthDataDbContext(DbContextOptions<HealthDataDbContext> 
 
     public DbSet<RawPayloadRow> RawPayloads => Set<RawPayloadRow>();
 
+    public DbSet<HistoryImportRow> HistoryImports => Set<HistoryImportRow>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<LocalDay>().HaveConversion<LocalDayConverter>();
@@ -56,8 +58,15 @@ internal sealed class HealthDataDbContext(DbContextOptions<HealthDataDbContext> 
         modelBuilder.Entity<RawPayloadRow>(payload =>
         {
             payload.Property(row => row.Id).ValueGeneratedNever();
+            payload.HasIndex(row => new { row.Source, row.Endpoint, row.FirstDay, row.LastDay }).IsUnique();
             payload.ToTable(table =>
                 table.HasCheckConstraint("ck_raw_payloads_one_body", "num_nonnulls(json, file) = 1"));
+        });
+
+        modelBuilder.Entity<HistoryImportRow>(import =>
+        {
+            import.Property(row => row.Id).ValueGeneratedNever();
+            import.HasIndex(row => row.Source).IsUnique();
         });
     }
 }
