@@ -9,6 +9,9 @@ https://claude.ai/artifact/8LLSfTyjTibyB4sXWwW7op
 - **Readiness:** a deterministic rules engine decides and the LLM explains, with a personal baseline, conservative caps and fixed red-flag rules ([ADR-0011](adr/0011-daily-readiness.md)).
 - **Agent:** the Daimon uses deterministic tools in process; a read-only MCP server exposes the same tools to external AI clients over Tailscale. The domain uses vendor-neutral canonical metrics ([ADR-0012](adr/0012-daimon-agent-architecture.md)).
 - **Application:** modular .NET monolith + React frontend (installable as a PWA), PostgreSQL, LLM through Microsoft.Extensions.AI, wearable data behind a data-source interface. The product is in English.
+- **Modules:** HealthData, Prosoche, Readiness and Daimon, each with a public interface, in-memory events between them and one deployable process ([ADR-0013](adr/0013-module-boundaries.md)).
+- **Data:** one PostgreSQL database with a schema per module and no cross-schema joins, data keyed by local day, append-only readiness with input snapshots, per-module data erasure ([ADR-0014](adr/0014-data-model-and-persistence.md)).
+- **API and access:** REST with generated OpenAPI and a generated TypeScript client, SSE for the Daimon's replies, Cloudflare Access with JWT validation in production, a separate public demo with synthetic data ([ADR-0015](adr/0015-api-contract-and-access.md)).
 - **Domain language:** [GLOSSARY.md](../GLOSSARY.md).
 - **Wearable data:** Garmin Connect Personal API, pulled every morning by the ingestion worker until last night's data arrives ([ADR-0008](adr/0008-garmin-personal-api.md), [ADR-0011](adr/0011-daily-readiness.md)). The Business Developer Program is a future step for multiple users.
 - **Infrastructure:** Ryzen 7 5700G (16 GB) as production; iMac mid 2011 (i5, 12 GB) for staging, monitoring and backups.
