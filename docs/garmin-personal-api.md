@@ -55,4 +55,5 @@ Checked with two strength trainings that followed workouts planned in Garmin Con
 - **`startTimeGMT` and `startTimeLocal` have no offset.** Read the first one as UTC.
 - **Corrections in Garmin Connect may not reach the sets.** The adapter reads them from the original file of the watch. Whether that file changes after an edit was not checked.
 - **Activity types** have a [public list](https://connect.garmin.com/web-translations/activity_types/activity_types.properties). Padel is `paddelball`, the stair stepper is `stair_climbing`, and beach tennis has no type of its own.
+- **A sleep record can have `calendarDate` null.** It came in the history, in a period where the other nights were fine.
 - **Daily summaries already include** stress, Body Battery and heart rate, so one request can replace three.

@@ -2,14 +2,21 @@ using System.Text.Json;
 
 namespace Askesis.HealthData.Sources.Garmin;
 
-/// <summary>Translates Garmin's daily answers to canonical metrics. A value that did not arrive is left out.</summary>
+/// <summary>
+/// Translates Garmin's daily answers to canonical metrics. A value that did not arrive is left out, and so is one without
+/// its day: Garmin has sent sleep like that.
+/// </summary>
 internal static class GarminMetrics
 {
     public static IEnumerable<MetricValue> OfSleep(JsonElement answer)
     {
         foreach (var night in answer.List())
         {
-            var day = night.CalendarDate();
+            if (night.CalendarDate() is not { } day)
+            {
+                continue;
+            }
+
             if (night.Number("sleepTimeSeconds") is > 0 and var seconds)
             {
                 yield return new MetricValue(day, Metric.SleepDuration, seconds / 60);
@@ -26,9 +33,9 @@ internal static class GarminMetrics
     {
         foreach (var night in answer.List("hrvSummaries"))
         {
-            if (night.Number("lastNightAvg") is > 0 and var average)
+            if (night.CalendarDate() is { } day && night.Number("lastNightAvg") is > 0 and var average)
             {
-                yield return new MetricValue(night.CalendarDate(), Metric.OvernightHrv, average);
+                yield return new MetricValue(day, Metric.OvernightHrv, average);
             }
         }
     }
@@ -37,7 +44,10 @@ internal static class GarminMetrics
     {
         foreach (var summary in answer.List("data"))
         {
-            var day = summary.CalendarDate();
+            if (summary.CalendarDate() is not { } day)
+            {
+                continue;
+            }
 
             // Without a resting value Garmin sends the day's lowest heart rate and does not say so (ADR-0019).
             if (summary.Number("heartRate", "restingValue") is > 0 and var resting

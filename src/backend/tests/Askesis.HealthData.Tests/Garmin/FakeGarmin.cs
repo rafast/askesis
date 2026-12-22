@@ -109,7 +109,7 @@ internal sealed class FakeGarmin : HttpMessageHandler
         new([.. days.Where(day => day.Key >= first && day.Key <= last).Select(day =>
         {
             var copy = day.Value.DeepClone().AsObject();
-            copy["calendarDate"] = day.Key.ToString("O", CultureInfo.InvariantCulture);
+            copy.TryAdd("calendarDate", day.Key.ToString("O", CultureInfo.InvariantCulture));
             return copy;
         })]);
 

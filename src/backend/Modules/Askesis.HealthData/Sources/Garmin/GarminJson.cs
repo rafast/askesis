@@ -19,9 +19,12 @@ internal static class GarminJson
     public static IEnumerable<JsonElement> List(this JsonElement element, params ReadOnlySpan<string> path) =>
         Find(element, path) is { ValueKind: JsonValueKind.Array } value ? value.EnumerateArray() : [];
 
-    /// <summary>The day the values belong to. Garmin also uses the date on which the user woke up.</summary>
-    public static LocalDay CalendarDate(this JsonElement element) =>
-        new(DateOnly.ParseExact(element.GetProperty("calendarDate").GetString()!, "O", CultureInfo.InvariantCulture));
+    /// <summary>
+    /// The day the values belong to, or null when Garmin does not say. It is also the date on which the user woke up.
+    /// </summary>
+    public static LocalDay? CalendarDate(this JsonElement element) => element.Text("calendarDate") is { } date
+        ? new LocalDay(DateOnly.ParseExact(date, "O", CultureInfo.InvariantCulture))
+        : null;
 
     private static JsonElement? Find(JsonElement element, ReadOnlySpan<string> path)
     {

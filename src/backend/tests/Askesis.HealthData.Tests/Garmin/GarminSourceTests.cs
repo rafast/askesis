@@ -62,6 +62,23 @@ public sealed class GarminSourceTests : IDisposable
     }
 
     [Fact]
+    public async Task Values_without_a_day_are_left_out_and_the_others_are_kept()
+    {
+        var (withoutDay, complete) = (new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2));
+        Garmin.AddDay(withoutDay);
+        Garmin.AddDay(complete);
+        Garmin.Sleep[withoutDay]["calendarDate"] = null;
+        Garmin.Hrv[withoutDay]["calendarDate"] = null;
+        Garmin.DailySummaries[withoutDay]["calendarDate"] = null;
+
+        var reading = await _source.ReadMetricsAsync(Day(1), Day(2), Cancellation);
+
+        Assert.Equal(6, reading.Metrics.Count);
+        Assert.All(reading.Metrics, value => Assert.Equal(Day(2), value.Day));
+        Assert.Contains("null", reading.Payloads[0].Json!.RootElement[0].GetProperty("calendarDate").GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_long_period_is_read_31_days_at_a_time()
     {
         for (var day = new DateOnly(2026, 10, 1); day.Year == 2026; day = day.AddDays(1))
