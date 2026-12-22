@@ -32,7 +32,7 @@ The [official documentation](https://developer.garmin.com/gc-developer-program/p
 | Data | Endpoint | Notes |
 | --- | --- | --- |
 | Time in each heart rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`, in seconds) | Activity list | In every activity. Not in the details. |
-| Effort and feel the user reports (`summaryDTO.directWorkoutRpe`, `summaryDTO.directWorkoutFeel`) | Activity details | One request per activity. Optional on the watch, so they can be missing. They came only for strength training. |
+| Effort and feel the user reports (`summaryDTO.directWorkoutRpe`, `summaryDTO.directWorkoutFeel`) | Activity details | One request per activity. Optional on the watch, so they can be missing. The probe saw them only for strength training; the first import also found them in runs. |
 | Sets, repetitions, weight and volume per exercise (`summarizedExerciseSets`) | Activity list | Strength training only. |
 | The planned workout, with its steps | `/activity-service/activity/{activityId}/workouts` | See below. |
 | Each set done | `/download-service/files/activity/{activityId}` | See below. |
@@ -55,5 +55,6 @@ Checked with two strength trainings that followed workouts planned in Garmin Con
 - **`startTimeGMT` and `startTimeLocal` have no offset.** Read the first one as UTC.
 - **Corrections in Garmin Connect may not reach the sets.** The adapter reads them from the original file of the watch. Whether that file changes after an edit was not checked.
 - **Activity types** have a [public list](https://connect.garmin.com/web-translations/activity_types/activity_types.properties). Padel is `paddelball`, the stair stepper is `stair_climbing`, and beach tennis has no type of its own.
-- **A sleep record can have `calendarDate` null.** It came in the history, in a period where the other nights were fine.
+- **A sleep record can have `calendarDate` null.** It is a day without sleep data: it has only the sleep need and, at times, a nap.
+- **Whole weeks can have no daily data** and still have activities, as when the watch is worn only to train.
 - **Daily summaries already include** stress, Body Battery and heart rate, so one request can replace three.
