@@ -11,6 +11,16 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 | **Prosoche** | The daily check-in. Greek for attention to oneself. |
 | **Ataraxia** | The future mental health module. |
 
+## Architecture
+
+| Term | Meaning |
+| --- | --- |
+| **Module** | A part of the monolith that owns its code, its database schema and its public interface: HealthData, Prosoche, Readiness or Daimon ([ADR-0013](docs/adr/0013-module-boundaries.md)). |
+| **Public interface** | The only types a module exposes to other modules, such as `IReadinessModule` and its DTOs. Everything else is `internal`. |
+| **Domain event** | A fact one module announces in memory for others to react to: `DailyDataIngested` or `CheckInSubmitted`. |
+| **SharedKernel** | The small shared project with the event dispatcher interface and the `LocalDay` type. No business rules. |
+| **Data erasure** | Deleting all of the user's data. Each module deletes its own data; a host command runs them all ([ADR-0014](docs/adr/0014-data-model-and-persistence.md)). |
+
 ## Readiness
 
 | Term | Meaning |
@@ -20,7 +30,8 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 | **Push** | Recovery supports a hard session today. |
 | **Easy** | Train lightly: low intensity or short duration. |
 | **Rest** | No training today, or only gentle movement. |
-| **Readiness engine** | The deterministic C# rules that compute the readiness. The LLM never changes its result. |
+| **Readiness engine** | The deterministic C# rules that compute the readiness, in the Readiness module. The LLM never changes its result. |
+| **Input snapshot** | The metrics, baselines and check-in stored with each readiness, so the result can be reproduced. |
 | **Rules version** | The version of the engine's rules and thresholds, stored with every readiness. |
 | **Factor** | One reason that weighed in the readiness, such as "HRV 12% below your baseline". |
 | **Cap** | A limit on the readiness category, such as "at most Easy" during calibration or after hard sessions. |
@@ -34,12 +45,16 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 
 | Term | Meaning |
 | --- | --- |
+| **Local day** | The calendar date on which the user woke up, in the user's time zone. Readiness, check-ins and daily metrics are keyed by it. |
+| **Activity** | A recorded workout from a data source, stored in a vendor-neutral form. |
+| **Activity category** | The canonical kind of activity: running, treadmill, racket, strength, cardio machine or other. |
 | **Data source** | Where wearable data comes from, such as the Garmin Personal API. One adapter per source ([ADR-0007](docs/adr/0007-wearable-data-source.md)). |
 | **Canonical metric** | A vendor-neutral metric used by the domain: sleep, overnight HRV, resting heart rate, stress, energy. Each value records its source. |
 | **Optional metric** | A canonical metric that only some sources provide, such as Body Battery. Nothing required depends on it. |
 | **Raw payload** | The data exactly as a source returned it, kept for reprocessing. |
 | **Data completeness** | Which metrics arrived for a day and which are missing. |
-| **Check-in** | The user's answers in Prosoche: sleep quality, energy, soreness, pain, stress or mood, illness. Optional; can only lower the readiness. |
+| **Check-in** | The user's answers in Prosoche: sleep quality, energy, soreness, pain, stress or mood, illness. Optional, at most one per local day, editable that day; can only lower the readiness. |
+| **Synthetic data source** | A data source that generates fake data, used by the public demo ([ADR-0015](docs/adr/0015-api-contract-and-access.md)). |
 
 ## Agent
 

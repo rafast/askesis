@@ -53,7 +53,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 | --- | --- | --- | --- |
 | Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | Planned (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | Planned (Phase 1) |
-| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, contract tests | Planned (Phase 2) |
+| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, TypeScript client regenerated in CI and checked for drift ([ADR-0015](adr/0015-api-contract-and-access.md)) | Planned (Phase 1) |
 | End-to-end | Critical flows: daily check-in, daily readiness | Playwright | Planned (Phase 2) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
 
