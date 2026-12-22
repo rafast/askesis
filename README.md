@@ -42,7 +42,11 @@ Requires the .NET 10 SDK and the GitHub CLI.
 ```bash
 git clone https://github.com/rafast/askesis.git
 cd askesis
+scripts/verify.sh
+dotnet run --project src/backend/Askesis.Host
 ```
+
+`scripts/verify.sh` builds the solution and runs every check CI runs. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
 
 ## Contributing
 

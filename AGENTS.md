@@ -41,7 +41,7 @@ From [ADR-0013](docs/adr/0013-module-boundaries.md) and [ADR-0014](docs/adr/0014
 
 ## Done means verified
 
-- Run `scripts/verify.sh --fast` while you work and `scripts/verify.sh` before you finish, and report its output. The script arrives with the application skeleton.
+- Run `scripts/verify.sh --fast` while you work and `scripts/verify.sh` before you finish, and report its output.
 - When an architecture test fails, its message says how to fix the code: fix the code. Architecture rules change only through a new ADR.
 - Tests stay as strict as you found them: make failing tests pass by fixing the code.
 

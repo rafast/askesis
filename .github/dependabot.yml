@@ -7,3 +7,19 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+  - package-ecosystem: nuget
+    directory: /src/backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      microsoft:
+        patterns:
+          - Microsoft.*
+    ignore:
+      # The application targets .NET 10 LTS, so ASP.NET Core packages stay on 10.x.
+      - dependency-name: Microsoft.AspNetCore.*
+        update-types:
+          - version-update:semver-major

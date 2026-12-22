@@ -115,7 +115,7 @@ Askesis is an application, not a library. Its public API is:
 
 ## Local setup
 
-Requires the .NET 10 SDK and the [GitHub CLI](https://cli.github.com) (`gh auth login`). There are no Git hooks to install: the rules are enforced in CI.
+Requires the .NET 10 SDK and the [GitHub CLI](https://cli.github.com) (`gh auth login`). Run `scripts/verify.sh` before you push: it is the same script CI runs, and `--fast` skips what needs Docker. There are no Git hooks to install: the rules are enforced in CI.
 
 ## Linear and GitHub
 
