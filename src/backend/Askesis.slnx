@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/Askesis.Daimon/Askesis.Daimon.csproj" />
+    <Project Path="Modules/Askesis.HealthData/Askesis.HealthData.csproj" />
+    <Project Path="Modules/Askesis.Prosoche/Askesis.Prosoche.csproj" />
+    <Project Path="Modules/Askesis.Readiness/Askesis.Readiness.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Askesis.ArchitectureTests/Askesis.ArchitectureTests.csproj" />
+    <Project Path="tests/Askesis.Host.Tests/Askesis.Host.Tests.csproj" />
+    <Project Path="tests/Askesis.SharedKernel.Tests/Askesis.SharedKernel.Tests.csproj" />
+  </Folder>
+  <Project Path="Askesis.Host/Askesis.Host.csproj" />
+  <Project Path="Askesis.SharedKernel/Askesis.SharedKernel.csproj" />
+</Solution>

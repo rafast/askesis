@@ -14,8 +14,8 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | --- | --- | --- | --- |
 | 1. Planning and decisions | Issue per change, ADRs, architecture document | Linear's GitHub integration, PR template | In place |
 | 2. Version control | GitHub Flow, Conventional Commits, SemVer | PR title check, release-please | In place |
-| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | Planned (Phase 0) |
-| 4. Testing | Test pyramid with fakes at the ports | CI test job | Planned (Phase 1) |
+| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the frontend (Phase 0) |
+| 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
 | 6. Delivery | One image promoted through environments by GitOps | ArgoCD/Flux, signed images | Planned (Phase 0–1) |
 | 7. Infrastructure | Infrastructure as code, hardening, tested backups | Ansible, Kustomize | Planned (Phase 0) |
@@ -42,7 +42,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 
 ## 3. Code quality
 
-- **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. *Planned (Phase 0), applied when the backend is created.*
+- **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. *In place.*
 - **Frontend:** TypeScript in strict mode, ESLint and Prettier, checked in CI. *Planned (Phase 0).*
 - **Formatting:** `.editorconfig` shared by every editor. *In place.*
 - **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
@@ -52,7 +52,8 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 
 | Layer | Scope | Tools | Status |
 | --- | --- | --- | --- |
-| Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | Planned (Phase 1) |
+| Architecture | Module boundaries of [ADR-0013](adr/0013-module-boundaries.md) | xUnit, NetArchTest | In place |
+| Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | In place, grows with the domain (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | Planned (Phase 1) |
 | Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, TypeScript client regenerated in CI and checked for drift ([ADR-0015](adr/0015-api-contract-and-access.md)) | Planned (Phase 1) |
 | End-to-end | Critical flows: daily check-in, daily readiness | Playwright | Planned (Phase 2) |
