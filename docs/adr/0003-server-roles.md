@@ -1,6 +1,6 @@
 # ADR-0003: Ryzen as production, iMac as support server
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0021](0021-production-platform.md)
 - **Date:** 2026-12-11
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0006: Hosted CI runners and pull-based GitOps deployment
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0021](0021-production-platform.md)
 - **Date:** 2026-12-11
 
 ## Context

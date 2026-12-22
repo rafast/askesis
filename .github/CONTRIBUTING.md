@@ -66,7 +66,7 @@ A `!` after the type/scope (`feat(api)!: ...`) or a `BREAKING CHANGE:` footer tr
 | `domain` | Domain model |
 | `db` | Database and migrations |
 | `web` | React frontend |
-| `infra` | Kubernetes, Ansible, Docker |
+| `infra` | Kubernetes, Docker |
 | `ci` | GitHub Actions |
 | `docs` | Documentation |
 | `deps` | Dependency updates |

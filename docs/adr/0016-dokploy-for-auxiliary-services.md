@@ -1,6 +1,6 @@
 # ADR-0016: Dokploy on the iMac for auxiliary services
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0021](0021-production-platform.md)
 - **Date:** 2026-12-21
 
 ## Context

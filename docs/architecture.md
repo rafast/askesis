@@ -15,12 +15,12 @@ https://claude.ai/artifact/8LLSfTyjTibyB4sXWwW7op
 - **API and access:** REST with generated OpenAPI and a generated TypeScript client, SSE for the Daimon's replies, Cloudflare Access with JWT validation in production, a separate public demo with synthetic data ([ADR-0015](adr/0015-api-contract-and-access.md)).
 - **Domain language:** [GLOSSARY.md](../GLOSSARY.md).
 - **Wearable data:** Garmin Connect Personal API, pulled by the ingestion worker: last night's data every morning until it arrives, new activities every hour, and one year of history on the first import ([ADR-0008](adr/0008-garmin-personal-api.md), [ADR-0011](adr/0011-daily-readiness.md), [ADR-0019](adr/0019-garmin-ingestion-and-session-effort.md)). What the API really returns is in [garmin-personal-api.md](garmin-personal-api.md). The Business Developer Program is a future step for multiple users.
-- **Infrastructure:** Ryzen 7 5700G (16 GB) as production; iMac mid 2011 (i5, 12 GB) for staging, monitoring and backups, set up at the end of the roadmap. Askesis deploys only through k3s and GitOps; auxiliary services such as the uptime check run on Dokploy on the iMac ([ADR-0016](adr/0016-dokploy-for-auxiliary-services.md)).
+- **Infrastructure:** one k3s virtual machine on a Ryzen 7 5700G (16 GB) with Proxmox VE, with PostgreSQL inside the cluster and encrypted backups outside the house. Argo CD deploys each release. The platform is described in the private `homelab` repository, and this one holds the image and the manifests ([ADR-0021](adr/0021-production-platform.md)).
 - **Built with agents:** instructions in [AGENTS.md](../AGENTS.md), one verification script shared by agents and CI, and architecture tests whose failures explain the fix ([ADR-0017](adr/0017-agent-harness.md)).
 
 ## Roadmap
 
-1. **Phase 0 — Foundation:** repository and ADRs, server hardening, k3s and tunnel, base CI pipeline.
+1. **Phase 0 — Foundation:** repository and ADRs, base CI pipeline, k3s and tunnel, backups with a tested restore, first deployment.
 2. **Phase 1 — MVP:** metrics ingestion, daily check-in, readiness engine, conversation about your own data, guardrails, read-only MCP server.
-3. **Phase 2 — Quality:** agent evals, observability, DAST and backups, push notifications, README and demo.
+3. **Phase 2 — Quality:** agent evals, observability, DAST, staging, push notifications, README and demo.
 4. **Phase 3 — Expansion:** goals and long-term memory, nutrition guidance, workout creation (.FIT files first; sending to the watch needs Garmin's Business program), more wearables, mental health (Ataraxia), mobile app.

@@ -17,8 +17,8 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the frontend (Phase 0) |
 | 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
-| 6. Delivery | One image promoted through environments by GitOps | ArgoCD/Flux, signed images | Planned (Phase 0–1) |
-| 7. Infrastructure | Infrastructure as code, hardening, tested backups | Ansible, Kustomize | Planned (Phase 0) |
+| 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Planned (Phase 0–1) |
+| 7. Infrastructure | Infrastructure as code, hardening, tested backups | OpenTofu and Ansible (`homelab` repository), Kustomize | Planned (Phase 0) |
 | 8. Observability | OpenTelemetry traces, metrics and logs; SLOs | Alerts on error budget burn | Planned (Phase 2) |
 | 9. AI quality | Offline evals in CI, online feedback | Merge blocked on safety regressions | Planned (Phase 1–2) |
 | 10. Responsible AI | Guardrails, data minimization, human in control | Safety evals, code review | Planned (Phase 1) |
@@ -67,31 +67,35 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 The application handles personal health data, so security is designed in, not added later.
 
 - **Threat model** (STRIDE) for the data flow wearable → ingestion → database → agent → LLM provider. *Planned (Phase 0).*
-- **Secrets** never enter the repository. They come from environment variables or .NET user secrets locally, and from SOPS or Sealed Secrets in the cluster (*Planned, Phase 0*). GitHub push protection blocks the secrets it recognizes before they reach the repository, and gitleaks scans the full history in CI. *In place.* A secret that leaks is revoked first: deleting it from the code leaves it in the history.
+- **Secrets** never enter the repository. They come from environment variables or .NET user secrets locally, and from Sealed Secrets in the cluster (*Planned, Phase 0*). GitHub push protection blocks the secrets it recognizes before they reach the repository, and gitleaks scans the full history in CI. *In place.* A secret that leaks is revoked first: deleting it from the code leaves it in the history.
 - **Access:** every endpoint requires a valid Cloudflare Access token by default, except the health check used by the Kubernetes probes ([ADR-0015](adr/0015-api-contract-and-access.md)). Outside development the host refuses to start without it. *In place.*
 - **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
 - **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*), Trivy for dependencies and images, SBOM with Syft, images signed with cosign and verified before deploy. *Planned (Phase 0–1).*
 - **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; TypeScript joins with the frontend. *In place.* It is free for public repositories and reports in the pull request without another service.
-- **Dynamic analysis:** OWASP ZAP against staging. *Planned (Phase 2).*
-- **Privacy (LGPD and GDPR):** data minimization, encryption in transit and at rest, explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
+- **Dynamic analysis:** OWASP ZAP against staging, once it exists. *Planned (Phase 2).*
+- **Privacy (LGPD and GDPR):** data minimization, encryption in transit, encrypted backups, disk encryption before a second user ([ADR-0021](adr/0021-production-platform.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
 
 ## 6. Delivery
 
-- **One artifact, many environments:** the same signed image moves from staging to production; only configuration changes.
-- **GitOps:** ArgoCD or Flux applies the manifests in Git; rollback is a `git revert`. The server pulls changes, so CI never holds production credentials.
+Decided in [ADR-0021](adr/0021-production-platform.md). *Planned (Phase 0).*
+
+- **One artifact:** each merge to `main` builds one signed image, and a release deploys that same image. Only configuration changes between environments.
+- **Production changes only with a release:** merging the release pull request is the deploy button.
+- **GitOps:** Argo CD applies the manifests of the latest release tag. The server pulls changes, so CI never holds production credentials.
 - **Release automation:** release-please tags versions; images are tagged with the version and the commit SHA.
+- **Migrations** run as a separate job before each version, after a backup. Each one keeps the previous version working.
 - **DORA metrics** (deployment frequency, lead time, change failure rate, time to restore) are tracked from Git and deployment history. *Planned (Phase 2).*
 
 ## 7. Infrastructure and operations
 
-- **Infrastructure as code:** Ansible provisions and hardens both servers; Kubernetes manifests use Kustomize overlays for staging and production. *Planned (Phase 0).*
+- **Infrastructure as code:** the private `homelab` repository provisions and hardens the servers with OpenTofu and Ansible; the Kubernetes manifests here use Kustomize. *Planned (Phase 0).*
 - **Hardening:** SSH by key only and never exposed, firewall, automatic security updates, no inbound ports (Cloudflare Tunnel, Tailscale). See ADR-0005.
-- **Backups:** restic to the support server and an off-site copy, with a **restore test every month**. A backup that was never restored is not a backup.
+- **Backups:** one per night, encrypted by restic and stored outside the house, with a **restore test every month**. A backup that was never restored is not a backup.
 - **Runbooks** for the likely incidents: server down, disk full, failed deploy, expired wearable token.
 
 ## 8. Observability
 
-- **OpenTelemetry** in the .NET services for traces, metrics and logs, exported to Prometheus, Grafana, Loki and Tempo on the support server, so production is watched from outside.
+- **OpenTelemetry** in the .NET services for traces, metrics and logs, exported to VictoriaMetrics, Grafana and Loki. Where traces are stored is still open. An external check watches production from outside.
 - **Structured logs** with correlation IDs; personal and health data are scrubbed before logging.
 - **LLM observability:** every model call records model, prompt version, tokens, latency, cost and tool calls, following the OpenTelemetry GenAI semantic conventions.
 - **SLOs with error budgets.** Initial targets, to be adjusted with real data:
@@ -131,4 +135,4 @@ A change is done when:
 - [ ] CI is green: build, tests, security scans and, when the agent changed, evals.
 - [ ] Docs, ADRs and runbooks reflect the change.
 - [ ] New behavior is observable: logs, metrics or traces show it working.
-- [ ] It is deployed to staging through GitOps and verified there.
+- [ ] After the release, it is verified in production.
