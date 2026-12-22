@@ -1,6 +1,6 @@
 # ADR-0008: Use the Garmin Connect Personal API for the MVP
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md)
 - **Date:** 2026-12-12
 
 ## Context

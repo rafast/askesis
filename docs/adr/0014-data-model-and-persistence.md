@@ -1,6 +1,6 @@
 # ADR-0014: Data model and persistence
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md)
 - **Date:** 2026-12-21
 
 ## Context
