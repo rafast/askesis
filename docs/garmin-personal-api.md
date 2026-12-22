@@ -34,9 +34,18 @@ The [official documentation](https://developer.garmin.com/gc-developer-program/p
 | Time in each heart rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`, in seconds) | Activity list | In every activity. Not in the details. |
 | Effort and feel the user reports (`summaryDTO.directWorkoutRpe`, `summaryDTO.directWorkoutFeel`) | Activity details | One request per activity. Optional on the watch, so they can be missing. They came only for strength training. |
 | Sets, repetitions, weight and volume per exercise (`summarizedExerciseSets`) | Activity list | Strength training only. |
-| The planned workout, with its steps | `/activity-service/activity/{activityId}/workouts` | Documented; the probe did not call it. |
+| The planned workout, with its steps | `/activity-service/activity/{activityId}/workouts` | See below. |
+| Each set done | `/download-service/files/activity/{activityId}` | See below. |
 
 The effort values fit a scale from 0 to 100 in steps of 10, and the feel values fit 0 to 100 in steps of 25. Garmin does not document the scales.
+
+## Planned workout and sets done
+
+Checked with one strength training that followed a workout planned in Garmin Connect.
+
+- **The plan** has the exercise, the repetitions or time, the rest and the notes of each step. Repeated sets are one step of type `REPEAT_UNTIL_STEPS_CMPLT`. The planned weight came empty.
+- **The sets done** are only in the original activity file, a zip with one FIT file. Each `set` message (number 225) has the duration, whether it was active or rest, the exercise and the repetitions. The weight is missing in some active sets.
+- **Each set points to its planned step** (`wkt_step_index` in the file, `stepIndex` in the plan). Every planned exercise had a set, and no set was outside the plan, so the two can be compared.
 
 ## Traps for the adapter
 

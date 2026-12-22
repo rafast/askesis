@@ -175,7 +175,8 @@ async Task ProbeWorkoutAsync()
     var today = DateOnly.FromDateTime(DateTime.Now);
     using var answer = await GetAsync(
         $"/activitylist-service/activities/search/activities?start=0&limit=50&startDate={Iso(today.AddDays(-30))}&endDate={Iso(today)}");
-    var latest = (answer.Json?.RootElement is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToList() : [])
+    var activities = answer.Json?.RootElement is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToList() : [];
+    var latest = activities
         .Where(activity => TypeKey(activity).Contains("strength", StringComparison.Ordinal))
         .OrderByDescending(activity => Text(activity, "startTimeLocal"), StringComparer.Ordinal)
         .FirstOrDefault();
@@ -184,8 +185,9 @@ async Task ProbeWorkoutAsync()
         throw new ProbeStoppedException("no strength training in the last 30 days.");
     }
 
-    var isToday = Text(latest, "startTimeLocal")?.StartsWith(Iso(today), StringComparison.Ordinal) == true;
-    Console.WriteLine($"\nLatest strength training is from today: {(isToday ? "yes" : "no")}.");
+    // A workout can take a while to go from the watch to this API.
+    Console.WriteLine($"\nChecked at {DateTime.Now:HH:mm}. Activities from today, of any type: {activities.Count(IsToday)}.");
+    Console.WriteLine($"Latest strength training is from today: {(IsToday(latest) ? "yes" : "no")}.");
     var id = latest.GetProperty("activityId").GetInt64();
 
     using var plan = await GetAsync($"/activity-service/activity/{id}/workouts");
@@ -234,6 +236,9 @@ async Task ProbeWorkoutAsync()
     var done = active.Where(set => set.Values.ContainsKey(FitFile.PlannedStep)).Select(set => set.Values[FitFile.PlannedStep]).ToHashSet();
     Console.WriteLine($"\nPlanned exercises with at least one set: {planned.Count(done.Contains)} of {planned.Count}.");
     Console.WriteLine($"Steps with a set that are not in the plan: {done.Count(step => !planned.Contains(step))}.");
+
+    bool IsToday(JsonElement activity) =>
+        Text(activity, "startTimeLocal")?.StartsWith(Iso(today), StringComparison.Ordinal) == true;
 
     static string Filled(List<FitMessage> sets, int field) => $"{sets.Count(set => set.Values.ContainsKey(field))} of {sets.Count}";
 }
