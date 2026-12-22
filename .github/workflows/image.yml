@@ -96,7 +96,8 @@ jobs:
             docker tag askesis "$IMAGE:$tag"
             docker push "$IMAGE:$tag"
           done
-          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          # Docker also lists the digest under the local name, which cosign would look for on Docker Hub.
+          reference=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_SHA" | grep "^$IMAGE@")
           echo "reference=$reference" >> "$GITHUB_OUTPUT"
           echo "Published \`$reference\` as ${tags[*]}" >> "$GITHUB_STEP_SUMMARY"
       - name: Sign, and attach the SBOM
