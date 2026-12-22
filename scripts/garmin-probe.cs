@@ -2,6 +2,8 @@
 //
 //   GARMIN_API_KEY=$(security find-generic-password -s askesis-garmin-api-key -w) dotnet run scripts/garmin-probe.cs
 //
+// Add "-- activities" at the end to check only the activity details, with fewer requests.
+//
 // The command reads the key from the macOS Keychain, so it never shows up in the shell history. The report has field
 // names, types and counts. It never prints a value, because the values are health data.
 
@@ -44,7 +46,14 @@ var requests = 0;
 
 try
 {
-    await ProbeAsync();
+    Console.WriteLine("# Garmin Personal API probe\n\nField names, types and counts only. No values.");
+    await AuthenticateAsync();
+    if (args is not ["activities"])
+    {
+        await ProbeAsync();
+    }
+
+    await ProbeActivityDetailsAsync();
     return 0;
 }
 catch (ProbeStoppedException stopped)
@@ -62,10 +71,6 @@ finally
 
 async Task ProbeAsync()
 {
-    Console.WriteLine("# Garmin Personal API probe\n\nField names, types and counts only. No values.");
-
-    await AuthenticateAsync();
-
     var today = DateOnly.FromDateTime(DateTime.Now);
     var twoWeeksAgo = today.AddDays(-14);
     var yesterday = today.AddDays(-1);
@@ -113,6 +118,44 @@ async Task ProbeAsync()
     Console.WriteLine(types.Json?.RootElement is { ValueKind: JsonValueKind.Array } list
         ? string.Join(", ", list.EnumerateArray().Select(type => $"{Text(type, "key")} ({Text(type, "parent")})"))
         : types.Summary);
+}
+
+// The feel and the effort the user reports after a workout exist only in the details of each activity.
+async Task ProbeActivityDetailsAsync()
+{
+    var today = DateOnly.FromDateTime(DateTime.Now);
+    using var answer = await GetAsync(
+        $"/activitylist-service/activities/search/activities?start=0&limit=50&startDate={Iso(today.AddDays(-90))}&endDate={Iso(today)}");
+    var activities = answer.Json?.RootElement is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray().ToList() : [];
+
+    foreach (var (name, isStrength) in new[] { ("strength training", true), ("other activities", false) })
+    {
+        Console.WriteLine($"\n## Activity details: {name}\n");
+        var ids = activities
+            .Where(activity => TypeKey(activity).Contains("strength", StringComparison.Ordinal) == isStrength)
+            .Select(activity => activity.GetProperty("activityId").GetInt64())
+            .Take(5)
+            .ToList();
+        var fields = new SortedDictionary<string, Field>(StringComparer.Ordinal);
+        var feel = new List<double>();
+        var effort = new List<double>();
+        foreach (var id in ids)
+        {
+            using var details = await GetAsync($"/activity-service/activity/{id}");
+            Console.WriteLine($"- {details.Summary}");
+            if (details.Json?.RootElement is { ValueKind: JsonValueKind.Object } root
+                && root.TryGetProperty("summaryDTO", out var summary) && summary.ValueKind == JsonValueKind.Object)
+            {
+                Collect(summary, "summaryDTO", fields);
+                AddNumber(summary, "directWorkoutFeel", feel);
+                AddNumber(summary, "directWorkoutRpe", effort);
+            }
+        }
+
+        Console.WriteLine($"\nFeel: in {feel.Count} of {ids.Count}, {Scale(feel, step: 25)}.");
+        Console.WriteLine($"Effort: in {effort.Count} of {ids.Count}, {Scale(effort, step: 10)}.");
+        PrintTable(fields);
+    }
 }
 
 async Task AuthenticateAsync()
@@ -234,7 +277,11 @@ static void PrintFields(JsonDocument? json)
 
     var fields = new SortedDictionary<string, Field>(StringComparer.Ordinal);
     Collect(json.RootElement, "", fields);
+    PrintTable(fields);
+}
 
+static void PrintTable(SortedDictionary<string, Field> fields)
+{
     Console.WriteLine("\n| Field | Type | Filled |\n| --- | --- | --- |");
     foreach (var (path, field) in fields)
     {
@@ -286,6 +333,27 @@ static JsonDocument? Parse(byte[] body)
 
 static string? Text(JsonElement element, string name) =>
     element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+static string TypeKey(JsonElement activity) =>
+    activity.TryGetProperty("activityType", out var type) && type.ValueKind == JsonValueKind.Object
+        ? Text(type, "typeKey") ?? ""
+        : "";
+
+static void AddNumber(JsonElement element, string name, List<double> numbers)
+{
+    if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number)
+    {
+        numbers.Add(value.GetDouble());
+    }
+}
+
+// Other people's files suggest a scale from 0 to 100 in fixed steps. This checks it without showing the answers.
+static string Scale(List<double> numbers, int step) => numbers switch
+{
+    [] => "no scale to check",
+    _ when numbers.All(number => number is >= 0 and <= 100 && number % step == 0) => $"all fit 0 to 100 in steps of {step}",
+    _ => $"some do not fit 0 to 100 in steps of {step}",
+};
 
 static string Iso(DateOnly day) => day.ToString("O", CultureInfo.InvariantCulture);
 
