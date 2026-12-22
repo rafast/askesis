@@ -15,6 +15,9 @@ using System.Text.RegularExpressions;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
+// Garmin accepts only TLS 1.3, which .NET does not use on macOS without this switch. Other systems ignore it.
+AppContext.SetSwitch("System.Net.Security.UseNetworkFramework", true);
+
 var apiKey = Environment.GetEnvironmentVariable("GARMIN_API_KEY")?.Trim();
 if (string.IsNullOrEmpty(apiKey))
 {
@@ -151,7 +154,7 @@ async Task<Answer> SendAsync(HttpRequestMessage request)
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
     {
-        throw new ProbeStoppedException($"could not reach {baseAddress.Host}.");
+        throw new ProbeStoppedException($"could not reach {baseAddress.Host}: {exception.GetBaseException().Message}");
     }
 
     using (response)
