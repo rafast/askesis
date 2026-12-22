@@ -60,7 +60,18 @@ Outside development, the host does not start without the connection string, the 
 | `Access:TeamDomain` | Cloudflare Access team host, such as `my-team.cloudflareaccess.com`. |
 | `Access:Audience` | Audience (AUD) tag of the Cloudflare Access application. |
 | `Access:Disabled` | Turns the Access check off. Works only in development. |
+| `Garmin:ApiKey` | Key of the Garmin Personal API. Without it the ingestion is off. |
 | `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. |
+
+### Your own Garmin data
+
+Create a key for the [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) and store it in the macOS Keychain as `askesis-garmin-api-key`. This starts the host with it, and the key never shows up in the shell history:
+
+```bash
+Garmin__ApiKey="$(security find-generic-password -s askesis-garmin-api-key -w)" dotnet run --project src/backend/Askesis.Host
+```
+
+The first run imports one year in the background, at one request per second. It can be stopped at any time and continues on the next start. The data stays in the local PostgreSQL.
 
 ## Contributing
 

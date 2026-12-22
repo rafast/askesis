@@ -36,7 +36,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 builder.Services
-    .AddHealthDataModule(connectionString)
+    .AddHealthDataModule(connectionString, builder.Configuration["Garmin:ApiKey"])
     .AddProsocheModule(connectionString)
     .AddReadinessModule()
     .AddDaimonModule();

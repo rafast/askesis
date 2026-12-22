@@ -16,7 +16,9 @@ public sealed class HostTests : IDisposable
         .WithWebHostBuilder(builder => builder
             .UseEnvironment("Development")
             .UseSetting("ConnectionStrings:Askesis", "Host=unused")
-            .UseSetting("Database:MigrateOnStartup", "false"));
+            .UseSetting("Database:MigrateOnStartup", "false")
+            // A key in the developer's environment must not bring real data to a test.
+            .UseSetting("Garmin:ApiKey", ""));
 
     [Fact]
     public async Task Health_endpoint_reports_healthy()

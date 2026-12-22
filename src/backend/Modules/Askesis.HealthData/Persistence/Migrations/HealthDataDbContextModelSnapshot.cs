@@ -167,6 +167,35 @@ namespace Askesis.HealthData.Persistence.Migrations
                     b.ToTable("daily_metrics", "health_data");
                 });
 
+            modelBuilder.Entity("Askesis.HealthData.Persistence.HistoryImportRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("NextDay")
+                        .HasColumnType("date")
+                        .HasColumnName("next_day");
+
+                    b.Property<DateOnly>("OldestDay")
+                        .HasColumnType("date")
+                        .HasColumnName("oldest_day");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.HasKey("Id")
+                        .HasName("pk_history_imports");
+
+                    b.HasIndex("Source")
+                        .IsUnique()
+                        .HasDatabaseName("ix_history_imports_source");
+
+                    b.ToTable("history_imports", "health_data");
+                });
+
             modelBuilder.Entity("Askesis.HealthData.Persistence.RawPayloadRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -205,6 +234,10 @@ namespace Askesis.HealthData.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_raw_payloads");
+
+                    b.HasIndex("Source", "Endpoint", "FirstDay", "LastDay")
+                        .IsUnique()
+                        .HasDatabaseName("ix_raw_payloads_source_endpoint_first_day_last_day");
 
                     b.ToTable("raw_payloads", "health_data", t =>
                         {

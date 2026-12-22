@@ -56,7 +56,7 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 | **Data source** | Where wearable data comes from, such as the Garmin Personal API. One adapter per source ([ADR-0007](docs/adr/0007-wearable-data-source.md)). |
 | **Canonical metric** | A vendor-neutral metric used by the domain: sleep, overnight HRV, resting heart rate, stress, energy. Each value records its source. |
 | **Optional metric** | A canonical metric that only some sources provide, such as Body Battery. Nothing required depends on it. |
-| **Raw payload** | The data exactly as a source returned it, kept for reprocessing. It can contain personal data and never leaves HealthData. |
+| **Raw payload** | The data exactly as a source returned it, kept for reprocessing. Only the latest one of each period is kept ([ADR-0020](docs/adr/0020-latest-raw-payload.md)). It can contain personal data and never leaves HealthData. |
 | **Data completeness** | Which metrics arrived for a day and which are missing. |
 | **Check-in** | The user's answers in Prosoche: sleep quality, energy, mood, soreness, pain and symptoms ([ADR-0018](docs/adr/0018-check-in-answers.md)). Optional, at most one per local day, editable that day; can only lower the readiness. |
 | **Mood** | The check-in's answer about stress or mood, from 1 (very stressed or low) to 5 (calm and well). |

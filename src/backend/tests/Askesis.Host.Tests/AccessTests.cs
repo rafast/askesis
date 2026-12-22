@@ -226,6 +226,8 @@ public sealed class AccessTests : IDisposable
             builder.UseEnvironment(environment);
             builder.UseSetting("ConnectionStrings:Askesis", "Host=unused");
             builder.UseSetting("Database:MigrateOnStartup", "false");
+            // A key in the developer's environment must not bring real data to a test.
+            builder.UseSetting("Garmin:ApiKey", "");
             foreach (var (key, value) in settings)
             {
                 builder.UseSetting(key, value);
