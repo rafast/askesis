@@ -49,7 +49,7 @@ Checked with two strength trainings that followed workouts planned in Garmin Con
 
 ## Traps for the adapter
 
-- **The user can change an activity after it was read.** A strength training changed to gym and fitness equipment in Garmin Connect was no longer found as strength training. Changing it back fixed it. The type alone is not enough to recognize a strength training, and recent activities must be read again.
+- **The user can change an activity after it was read.** A strength training changed to gym and fitness equipment in Garmin Connect was no longer found as strength training. Changing it back fixed it. The type alone is not enough to recognize a strength training. [ADR-0019](adr/0019-garmin-ingestion-and-session-effort.md) reads each activity only once, so later changes are not seen.
 - **Resting heart rate has a silent fallback.** In the daily summaries, `heartRate.restingValue` is documented as the day's lowest heart rate when there is no resting value, and nothing in the answer tells them apart. `restingHeartRate` in `/usersummary-service/usersummary/daily` has no such note, but answers one day per request; the probe did not call it.
 - **Activities carry personal data:** the owner's name and photo, the start and end coordinates, the place and a free text title.
 - **`startTimeGMT` and `startTimeLocal` have no offset.** Read the first one as UTC.
