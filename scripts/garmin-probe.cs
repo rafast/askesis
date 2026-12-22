@@ -185,7 +185,7 @@ async Task ProbeWorkoutAsync()
         throw new ProbeStoppedException("no strength training in the last 30 days.");
     }
 
-    // A workout can take a while to go from the watch to this API.
+    // Tells a workout that did not arrive from one whose type was changed in Garmin Connect.
     Console.WriteLine($"\nChecked at {DateTime.Now:HH:mm}. Activities from today, of any type: {activities.Count(IsToday)}.");
     Console.WriteLine($"Latest strength training is from today: {(IsToday(latest) ? "yes" : "no")}.");
     var id = latest.GetProperty("activityId").GetInt64();

@@ -12,7 +12,6 @@ The [official documentation](https://developer.garmin.com/gc-developer-program/p
 | Range per request | Documented: sleep and Body Battery 31 days, stress 28 days, daily summaries 1 year. HRV has no documented limit and accepted 365 days. |
 | History | Sleep, HRV and daily summaries exist for one year ago. Nothing came for two years ago; the probe cannot tell whether the limit is Garmin's or the account's. |
 | Last night's data | Sleep and HRV for the current day were there at 12:18. How early they arrive after waking up is still open. |
-| A new activity | It takes some minutes to arrive. A workout the user had just synced was missing at 12:53 and there at 12:58. |
 
 ## Connection
 
@@ -50,6 +49,7 @@ Checked with two strength trainings that followed workouts planned in Garmin Con
 
 ## Traps for the adapter
 
+- **The user can change an activity after it was read.** A strength training changed to gym and fitness equipment in Garmin Connect was no longer found as strength training. Changing it back fixed it. The type alone is not enough to recognize a strength training, and recent activities must be read again.
 - **Resting heart rate has a silent fallback.** In the daily summaries, `heartRate.restingValue` is documented as the day's lowest heart rate when there is no resting value, and nothing in the answer tells them apart. `restingHeartRate` in `/usersummary-service/usersummary/daily` has no such note, but answers one day per request; the probe did not call it.
 - **Activities carry personal data:** the owner's name and photo, the start and end coordinates, the place and a free text title.
 - **`startTimeGMT` and `startTimeLocal` have no offset.** Read the first one as UTC.
