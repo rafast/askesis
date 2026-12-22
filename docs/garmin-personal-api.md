@@ -1,6 +1,6 @@
 # Garmin Personal API: what a real key showed
 
-[ADR-0008](adr/0008-garmin-personal-api.md) left questions that only a real key could answer. [`scripts/garmin-probe.cs`](../scripts/garmin-probe.cs) asked them on 2026-12-22, with one account and 29 requests. It reports field names, types and counts, so this page has no health data.
+[ADR-0008](adr/0008-garmin-personal-api.md) left questions that only a real key could answer. [`scripts/garmin-probe.cs`](../scripts/garmin-probe.cs) asked them on 2026-12-22, with one account. It reports field names, types and counts, so this page has no health data.
 
 The [official documentation](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/) describes every endpoint. This page has only what it leaves out or gets wrong.
 
@@ -20,12 +20,23 @@ The [official documentation](https://developer.garmin.com/gc-developer-program/p
 
 ## Data that differs from the documentation
 
-- **Training effect and training load have no numbers.** `aerobicTrainingEffect`, `anaerobicTrainingEffect` and `activityTrainingLoad` are documented but came in none of the 20 activities. Only their text labels came.
-- **Every activity had the time in each heart rate zone** (`hrTimeInZone_1` to `hrTimeInZone_5`, in seconds), and average and maximum heart rate.
+- **Training effect and training load have no numbers.** `aerobicTrainingEffect`, `anaerobicTrainingEffect` and `activityTrainingLoad` are documented but never came, neither in the list (20 activities) nor in the details (10 activities). Only text labels came.
+- **The workout compliance score never came** either (`directWorkoutComplianceScore`).
 - **Sleep start and end are numbers**, in milliseconds since 1970, although documented as dates in text.
 - **The sleep score is `sleepScores.overall.value`.** `sleepQualityTypePK` and `sleepResultTypePK` were null on every day.
 - **Fields without a value are usually left out**, not sent as null.
 - **An empty range has two forms:** HRV answers 204 without a body, and sleep answers 200 with an empty list. Inside a range, HRV leaves out the days without data.
+
+## Where the effort of a session is
+
+| Data | Endpoint | Notes |
+| --- | --- | --- |
+| Time in each heart rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`, in seconds) | Activity list | In every activity. Not in the details. |
+| Effort and feel the user reports (`summaryDTO.directWorkoutRpe`, `summaryDTO.directWorkoutFeel`) | Activity details | One request per activity. Optional on the watch, so they can be missing. They came only for strength training. |
+| Sets, repetitions, weight and volume per exercise (`summarizedExerciseSets`) | Activity list | Strength training only. |
+| The planned workout, with its steps | `/activity-service/activity/{activityId}/workouts` | Documented; the probe did not call it. |
+
+The effort values fit a scale from 0 to 100 in steps of 10, and the feel values fit 0 to 100 in steps of 25. Garmin does not document the scales.
 
 ## Traps for the adapter
 
