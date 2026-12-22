@@ -24,7 +24,7 @@ Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
 - **Database:** PostgreSQL
 - **LLM:** external API behind a provider interface (local models optional)
 - **Infrastructure:** self-hosted homelab — Proxmox VE, k3s, GitOps (Argo CD), Cloudflare Tunnel, Tailscale
-- **Security:** gitleaks, CodeQL, Trivy, SBOM (Syft), signed images (cosign), DAST (OWASP ZAP)
+- **Security:** gitleaks, CodeQL, image scan and SBOM (Trivy), signed images (cosign), DAST (OWASP ZAP)
 - **Observability:** VictoriaMetrics, Grafana, Loki
 
 Details in [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr/) and the [glossary](GLOSSARY.md).
@@ -61,7 +61,7 @@ Outside development, the host does not start without the connection string, the 
 | `Access:Audience` | Audience (AUD) tag of the Cloudflare Access application. |
 | `Access:Disabled` | Turns the Access check off. Works only in development. |
 | `Garmin:ApiKey` | Key of the Garmin Personal API. Without it the ingestion is off. |
-| `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. |
+| `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. In production, `migrate` does it in a separate run. |
 
 ### Your own Garmin data
 
@@ -72,6 +72,25 @@ Garmin__ApiKey="$(security find-generic-password -s askesis-garmin-api-key -w)" 
 ```
 
 The first run imports one year in the background, at one request per second. It can be stopped at any time and continues on the next start. The data stays in the local PostgreSQL.
+
+### Container image
+
+Every merge to `main` publishes `ghcr.io/rafast/askesis`, tagged with the commit and, for a release, with the version. To build and test it locally:
+
+```bash
+docker build -f infra/docker/Dockerfile -t askesis .
+scripts/test-image.sh askesis
+```
+
+The image listens on port 8080. With the argument `migrate` it applies the pending migrations and exits.
+
+The images are signed by the workflow that builds them. This checks a signature:
+
+```bash
+cosign verify ghcr.io/rafast/askesis:<tag> \
+  --certificate-identity https://github.com/rafast/askesis/.github/workflows/image.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 ## Contributing
 

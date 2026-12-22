@@ -1,0 +1,12 @@
+# Only what the build reads. Everything else, such as local settings, stays out of the image.
+*
+!.editorconfig
+!global.json
+!src/backend
+
+**/bin
+**/obj
+**/TestResults
+src/backend/tests
+# Without the development settings, the image has nothing that turns the Access check off.
+**/appsettings.Development.json
