@@ -28,6 +28,7 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 - Every change starts from a **Linear issue** with a problem statement and acceptance criteria.
 - Significant technical decisions are recorded as **ADRs** in [`docs/adr/`](adr/): context, decision and consequences. A decision is changed by a new ADR that supersedes the old one, never by editing history.
 - The [architecture document](architecture.md) describes the system as it is and the roadmap ahead.
+- Coding agents read [AGENTS.md](../AGENTS.md) and verify their work with the same script CI runs ([ADR-0017](adr/0017-agent-harness.md)).
 
 ## 2. Version control
 
