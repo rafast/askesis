@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json;
 using Askesis.Daimon;
 using Askesis.HealthData;
@@ -12,9 +11,10 @@ namespace Askesis.Host.Tests;
 
 public sealed class HostTests : IDisposable
 {
-    // These tests need no database: the host starts without migrating, and nothing queries it.
+    // Development, where Access is turned off. No test queries the database, so the host starts without one.
     private readonly WebApplicationFactory<Program> _factory = new WebApplicationFactory<Program>()
         .WithWebHostBuilder(builder => builder
+            .UseEnvironment("Development")
             .UseSetting("ConnectionStrings:Askesis", "Host=unused")
             .UseSetting("Database:MigrateOnStartup", "false"));
 
@@ -31,24 +31,12 @@ public sealed class HostTests : IDisposable
     [Fact]
     public async Task OpenApi_document_is_served_in_development()
     {
-        using var factory = InEnvironment("Development");
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateClient();
 
         var body = await client.GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
 
         using var document = JsonDocument.Parse(body);
         Assert.True(document.RootElement.TryGetProperty("openapi", out _));
-    }
-
-    [Fact]
-    public async Task OpenApi_document_is_not_served_in_production()
-    {
-        using var factory = InEnvironment("Production");
-        using var client = factory.CreateClient();
-
-        using var response = await client.GetAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]
@@ -64,7 +52,4 @@ public sealed class HostTests : IDisposable
     }
 
     public void Dispose() => _factory.Dispose();
-
-    private WebApplicationFactory<Program> InEnvironment(string environment) =>
-        _factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
 }

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Askesis.Daimon;
 using Askesis.HealthData;
 using Askesis.Host;
+using Askesis.Host.Access;
 using Askesis.Prosoche;
 using Askesis.Readiness;
 
@@ -12,6 +13,8 @@ var connectionString = builder.Configuration.GetConnectionString("Askesis")
     ?? throw new InvalidOperationException("Set the connection string ConnectionStrings:Askesis.");
 var userTimeZone = builder.Configuration["User:TimeZone"]
     ?? throw new InvalidOperationException("Set User:TimeZone to an IANA time zone, such as America/Sao_Paulo.");
+
+builder.AddCloudflareAccess();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(TimeZoneInfo.FindSystemTimeZoneById(userTimeZone));
@@ -42,13 +45,16 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.MapHealthChecks("/health");
+// The Kubernetes probes call it from inside the cluster, without a token.
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapProsocheModule();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

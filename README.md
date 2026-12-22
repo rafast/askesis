@@ -49,6 +49,19 @@ dotnet run --project src/backend/Askesis.Host
 
 `scripts/verify.sh` builds the solution and runs every check CI runs. `docker compose` starts a local PostgreSQL, and the host creates the tables when it starts in development. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
 
+### Settings
+
+Outside development, the host does not start without the connection string, the Access team domain and the Access audience. In environment variables, write `:` as `__`, such as `Access__Audience`.
+
+| Setting | Meaning |
+| --- | --- |
+| `ConnectionStrings:Askesis` | PostgreSQL connection string. |
+| `User:TimeZone` | The user's IANA time zone. Default: `America/Sao_Paulo`. |
+| `Access:TeamDomain` | Cloudflare Access team host, such as `my-team.cloudflareaccess.com`. |
+| `Access:Audience` | Audience (AUD) tag of the Cloudflare Access application. |
+| `Access:Disabled` | Turns the Access check off. Works only in development. |
+| `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. |
+
 ## Contributing
 
 Branch names, commit messages, versioning and pull request rules are in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
