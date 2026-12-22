@@ -7,6 +7,20 @@ using Askesis.Host.Access;
 using Askesis.Prosoche;
 using Askesis.Readiness;
 
+// In a container the host is process 1, which Linux does not let abort: after a crash it would hang, using a
+// whole core, and never be restarted. So it exits instead.
+if (Environment.ProcessId == 1)
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, crash) =>
+    {
+        Console.Error.WriteLine($"Unhandled exception. {crash.ExceptionObject}");
+        Environment.Exit(1);
+    };
+}
+
+// "migrate" applies the pending migrations and exits. In production a job runs it before each version (ADR-0021).
+var onlyMigrates = args is ["migrate"];
+
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Askesis")
@@ -14,7 +28,10 @@ var connectionString = builder.Configuration.GetConnectionString("Askesis")
 var userTimeZone = builder.Configuration["User:TimeZone"]
     ?? throw new InvalidOperationException("Set User:TimeZone to an IANA time zone, such as America/Sao_Paulo.");
 
-builder.AddCloudflareAccess();
+if (!onlyMigrates)
+{
+    builder.AddCloudflareAccess();
+}
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(TimeZoneInfo.FindSystemTimeZoneById(userTimeZone));
@@ -42,6 +59,12 @@ builder.Services
     .AddDaimonModule();
 
 var app = builder.Build();
+
+if (onlyMigrates)
+{
+    await app.Services.MigrateDatabasesAsync(builder.Services);
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

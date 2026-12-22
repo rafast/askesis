@@ -17,7 +17,7 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the frontend (Phase 0) |
 | 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
-| 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Planned (Phase 0–1) |
+| 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Partly in place, Planned (Phase 0) |
 | 7. Infrastructure | Infrastructure as code, hardening, tested backups | OpenTofu and Ansible (`homelab` repository), Kustomize | Planned (Phase 0) |
 | 8. Observability | OpenTelemetry traces, metrics and logs; SLOs | Alerts on error budget burn | Planned (Phase 2) |
 | 9. AI quality | Offline evals in CI, online feedback | Merge blocked on safety regressions | Planned (Phase 1–2) |
@@ -70,16 +70,17 @@ The application handles personal health data, so security is designed in, not ad
 - **Secrets** never enter the repository. They come from environment variables or .NET user secrets locally, and from Sealed Secrets in the cluster (*Planned, Phase 0*). GitHub push protection blocks the secrets it recognizes before they reach the repository, and gitleaks scans the full history in CI. *In place.* A secret that leaks is revoked first: deleting it from the code leaves it in the history.
 - **Access:** every endpoint requires a valid Cloudflare Access token by default, except the health check used by the Kubernetes probes ([ADR-0015](adr/0015-api-contract-and-access.md)). Outside development the host refuses to start without it. *In place.*
 - **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
-- **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*), Trivy for dependencies and images, SBOM with Syft, images signed with cosign and verified before deploy. *Planned (Phase 0–1).*
+- **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*). Every image is scanned by Trivy, which also lists its content (SBOM), and signed with cosign; a high or critical vulnerability that has a fix fails the build (*In place*). The signature is verified before deploy. *Planned (Phase 0).*
 - **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; TypeScript joins with the frontend. *In place.* It is free for public repositories and reports in the pull request without another service.
 - **Dynamic analysis:** OWASP ZAP against staging, once it exists. *Planned (Phase 2).*
 - **Privacy (LGPD and GDPR):** data minimization, encryption in transit, encrypted backups, disk encryption before a second user ([ADR-0021](adr/0021-production-platform.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
 
 ## 6. Delivery
 
-Decided in [ADR-0021](adr/0021-production-platform.md). *Planned (Phase 0).*
+Decided in [ADR-0021](adr/0021-production-platform.md). The image is *in place*; the deployment is *planned (Phase 0)*.
 
 - **One artifact:** each merge to `main` builds one signed image, and a release deploys that same image. Only configuration changes between environments.
+- **The image is tested as production runs it:** `scripts/test-image.sh` starts it read-only and without privileges, against a real PostgreSQL. It has no shell and no root user.
 - **Production changes only with a release:** merging the release pull request is the deploy button.
 - **GitOps:** Argo CD applies the manifests of the latest release tag. The server pulls changes, so CI never holds production credentials.
 - **Release automation:** release-please tags versions; images are tagged with the version and the commit SHA.
