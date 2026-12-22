@@ -68,8 +68,9 @@ The application handles personal health data, so security is designed in, not ad
 
 - **Threat model** (STRIDE) for the data flow wearable → ingestion → database → agent → LLM provider. *Planned (Phase 0).*
 - **Secrets** never enter the repository. They come from environment variables or .NET user secrets locally, and from SOPS or Sealed Secrets in the cluster (*Planned, Phase 0*). GitHub push protection blocks the secrets it recognizes before they reach the repository, and gitleaks scans the full history in CI. *In place.* A secret that leaks is revoked first: deleting it from the code leaves it in the history.
+- **Access:** every endpoint requires a valid Cloudflare Access token by default, except the health check used by the Kubernetes probes ([ADR-0015](adr/0015-api-contract-and-access.md)). Outside development the host refuses to start without it. *In place.*
 - **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
-- **Supply chain:** Dependabot and third-party actions pinned by commit SHA (*In place*), Trivy for dependencies and images, SBOM with Syft, images signed with cosign and verified before deploy. *Planned (Phase 0–1).*
+- **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*), Trivy for dependencies and images, SBOM with Syft, images signed with cosign and verified before deploy. *Planned (Phase 0–1).*
 - **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; TypeScript joins with the frontend. *In place.* It is free for public repositories and reports in the pull request without another service.
 - **Dynamic analysis:** OWASP ZAP against staging. *Planned (Phase 2).*
 - **Privacy (LGPD and GDPR):** data minimization, encryption in transit and at rest, explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
