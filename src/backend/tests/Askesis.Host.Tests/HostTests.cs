@@ -12,7 +12,11 @@ namespace Askesis.Host.Tests;
 
 public sealed class HostTests : IDisposable
 {
-    private readonly WebApplicationFactory<Program> _factory = new();
+    // These tests need no database: the host starts without migrating, and nothing queries it.
+    private readonly WebApplicationFactory<Program> _factory = new WebApplicationFactory<Program>()
+        .WithWebHostBuilder(builder => builder
+            .UseSetting("ConnectionStrings:Askesis", "Host=unused")
+            .UseSetting("Database:MigrateOnStartup", "false"));
 
     [Fact]
     public async Task Health_endpoint_reports_healthy()

@@ -18,8 +18,18 @@ updates:
       microsoft:
         patterns:
           - Microsoft.*
+          - dotnet-ef
+          - EFCore.*
+          - Npgsql.*
     ignore:
-      # The application targets .NET 10 LTS, so ASP.NET Core packages stay on 10.x.
+      # The application targets .NET 10 LTS, so ASP.NET Core and EF Core stay on 10.x.
       - dependency-name: Microsoft.AspNetCore.*
-        update-types:
-          - version-update:semver-major
+        update-types: [version-update:semver-major]
+      - dependency-name: Microsoft.EntityFrameworkCore*
+        update-types: [version-update:semver-major]
+      - dependency-name: dotnet-ef
+        update-types: [version-update:semver-major]
+      - dependency-name: EFCore.*
+        update-types: [version-update:semver-major]
+      - dependency-name: Npgsql.*
+        update-types: [version-update:semver-major]

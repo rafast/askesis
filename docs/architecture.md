@@ -7,6 +7,7 @@ https://claude.ai/artifact/8LLSfTyjTibyB4sXWwW7op
 
 - **MVP:** Daimon reads sleep, Body Battery, stress, resting heart rate, HRV and activities, runs an optional daily check-in (Prosoche) and recommends the day's readiness: push, easy or rest. The user can also ask the Daimon about their own data. Guardrails: no medical advice.
 - **Readiness:** a deterministic rules engine decides and the LLM explains, with a personal baseline, conservative caps and fixed red-flag rules ([ADR-0011](adr/0011-daily-readiness.md)).
+- **Check-in:** six questions answered with scales and closed lists, no free text ([ADR-0018](adr/0018-check-in-answers.md)).
 - **Agent:** the Daimon uses deterministic tools in process; a read-only MCP server exposes the same tools to external AI clients over Tailscale. The domain uses vendor-neutral canonical metrics ([ADR-0012](adr/0012-daimon-agent-architecture.md)).
 - **Application:** modular .NET monolith + React frontend (installable as a PWA), PostgreSQL, LLM through Microsoft.Extensions.AI, wearable data behind a data-source interface. The product is in English.
 - **Modules:** HealthData, Prosoche, Readiness and Daimon, each with a public interface, in-memory events between them and one deployable process ([ADR-0013](adr/0013-module-boundaries.md)).
