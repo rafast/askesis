@@ -10,6 +10,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -121,14 +122,29 @@ async Task AuthenticateAsync()
     using var answer = await SendAsync(request);
 
     Console.WriteLine($"\n## Token\n\n{answer.Summary}");
-    PrintFields(answer.Json);
-
-    var token = answer.Json?.RootElement is { ValueKind: JsonValueKind.Object } root
-        ? Text(root, "access_token") ?? Text(root, "accessToken")
-        : null;
-    if (!answer.IsSuccess || token is null)
+    if (!answer.IsSuccess)
     {
         throw new ProbeStoppedException("no access token. Check that the key is complete and has not expired.");
+    }
+
+    // The documentation does not say whether the token comes alone, as text, or inside JSON.
+    var token = answer.Json?.RootElement switch
+    {
+        { ValueKind: JsonValueKind.Object } root => Text(root, "access_token") ?? Text(root, "accessToken") ?? Text(root, "token"),
+        { ValueKind: JsonValueKind.String } text => text.GetString(),
+        null => Encoding.UTF8.GetString(answer.Body).Trim(),
+        _ => null,
+    };
+    if (token is null || !Regex.IsMatch(token, "^[A-Za-z0-9._~+/=-]{20,}$"))
+    {
+        PrintFields(answer.Json);
+        throw new ProbeStoppedException("the key was accepted, but the answer has no token this script recognizes.");
+    }
+
+    Console.WriteLine($"\nThe token came as {(answer.Json is null ? "plain text" : $"a JSON {answer.Json.RootElement.ValueKind.ToString().ToLowerInvariant()}")}.");
+    if (answer.Json?.RootElement.ValueKind == JsonValueKind.Object)
+    {
+        PrintFields(answer.Json);
     }
 
     http.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", $"Bearer {token}");
@@ -172,9 +188,16 @@ async Task<Answer> SendAsync(HttpRequestMessage request)
             throw new ProbeStoppedException("Garmin answered with a rate limit (429). Wait before running it again.");
         }
 
+        if (response.StatusCode == HttpStatusCode.Unauthorized && request.Method == HttpMethod.Get)
+        {
+            throw new ProbeStoppedException("Garmin gave a token but refused it (401) when reading data.");
+        }
+
         return new Answer(
             response.IsSuccessStatusCode,
-            $"HTTP {(int)response.StatusCode}, {body.Length / 1024.0:F1} KB, {clock.ElapsedMilliseconds} ms",
+            $"HTTP {(int)response.StatusCode}, {response.Content.Headers.ContentType?.MediaType ?? "no content type"}, "
+                + $"{body.Length / 1024.0:F1} KB, {clock.ElapsedMilliseconds} ms",
+            body,
             Parse(body));
     }
 }
@@ -277,7 +300,7 @@ static string Stress(DateOnly start, DateOnly end) =>
 static string DailySummaries(DateOnly start, DateOnly end) =>
     $"/usersummary-service/v2/dailysummaries?startDate={Iso(start)}&endDate={Iso(end)}";
 
-internal sealed record Answer(bool IsSuccess, string Summary, JsonDocument? Json) : IDisposable
+internal sealed record Answer(bool IsSuccess, string Summary, byte[] Body, JsonDocument? Json) : IDisposable
 {
     public void Dispose() => Json?.Dispose();
 }
