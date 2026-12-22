@@ -33,6 +33,8 @@ Details in [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr/) a
 
 The engineering standards, from versioning to observability and agent evals, are in [docs/engineering-standards.md](docs/engineering-standards.md).
 
+Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGENTS.md), and the rules they must follow are checked by the build and CI ([ADR-0017](docs/adr/0017-agent-harness.md)).
+
 ## Getting started
 
 Requires the .NET 10 SDK and the GitHub CLI.
@@ -58,9 +60,11 @@ askesis/
 │   ├── k8s/            Kubernetes manifests (base + staging/production overlays)
 │   ├── ansible/        Server provisioning and hardening
 │   └── docker/         Container build files
-├── docs/               Architecture, engineering standards and ADRs
+├── docs/               Architecture, engineering standards, ADRs and agent docs
 ├── scripts/            Helper scripts
-└── .github/            CI workflows, release automation, templates, CONTRIBUTING
+├── .github/            CI workflows, release automation, templates, CONTRIBUTING
+├── AGENTS.md           Instructions for coding agents (CLAUDE.md points to it)
+└── GLOSSARY.md         Domain language
 ```
 
 ## Disclaimer

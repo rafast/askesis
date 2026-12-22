@@ -121,6 +121,10 @@ Requires the .NET 10 SDK and the [GitHub CLI](https://cli.github.com) (`gh auth 
 
 Linear's GitHub integration links issues, branches and pull requests and moves issues through *In Progress*, *In Review* and *Done*. The settings are recorded in [ADR-0010](../docs/adr/0010-linear-github-integration.md).
 
+## Working with coding agents
+
+Agents follow [AGENTS.md](../AGENTS.md), the single source of their instructions; `CLAUDE.md` only points to it. When a pull request changes a convention, update `AGENTS.md` in the same pull request. See [ADR-0017](../docs/adr/0017-agent-harness.md).
+
 ## Engineering standards
 
 How quality is handled at every level, from versioning to observability and agent evals: [docs/engineering-standards.md](../docs/engineering-standards.md).

@@ -15,6 +15,6 @@ Closes ASK-
 ## Checklist
 
 - [ ] PR title follows Conventional Commits (`type(scope): summary`)
-- [ ] Tests added or updated
-- [ ] Docs or ADR updated when needed
+- [ ] Tests added or updated, and test changes reviewed in the diff
+- [ ] Docs or ADR updated when needed; `AGENTS.md` updated when a convention changed
 - [ ] No secrets, tokens or personal health data committed
