@@ -1,6 +1,6 @@
 # ADR-0021: Production platform
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0022](0022-local-backups.md)
 - **Date:** 2026-12-22
 
 ## Context

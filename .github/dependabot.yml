@@ -44,3 +44,14 @@ updates:
       # The application targets .NET 10 LTS.
       - dependency-name: dotnet/*
         update-types: [version-update:semver-major]
+  - package-ecosystem: docker
+    directory: /infra/k8s
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # A new major version of PostgreSQL needs the data to be moved.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]

@@ -19,6 +19,8 @@
     { "type": "ci", "hidden": true }
   ],
   "packages": {
-    ".": {}
+    ".": {
+      "extra-files": [{ "type": "generic", "path": "infra/k8s/kustomization.yaml" }]
+    }
   }
 }

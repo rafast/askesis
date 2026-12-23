@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: askesis
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: host
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector: *labels
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: askesis
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: host
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  # The version already running only leaves when the new one is ready.
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: host
+          image: ghcr.io/rafast/askesis
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-database
+                  key: host-password
+            - name: ConnectionStrings__Askesis
+              value: Host=postgres;Database=askesis;Username=askesis_host;Password=$(DATABASE_PASSWORD)
+            - name: Garmin__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-garmin
+                  key: api-key
+                  optional: true
+          envFrom:
+            - configMapRef:
+                name: askesis-access
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          # A crash in native code can leave process 1 hanging instead of ending it. This restarts it.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

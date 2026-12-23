@@ -1,0 +1,135 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: postgres
+# It has an address of its own, unlike the usual service of a StatefulSet: clients would keep the address of
+# the old pod for a while after each restart.
+spec:
+  selector: *labels
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70 # postgres, in the Alpine image
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          # Keep the major version in step with compose.yml. A new major version needs the data to be moved.
+          image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+          env:
+            - name: POSTGRES_DB
+              value: askesis
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-database
+                  key: postgres-password
+            - name: MIGRATOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-database
+                  key: migrator-password
+            - name: HOST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-database
+                  key: host-password
+          ports:
+            - name: postgres
+              containerPort: 5432
+          # Over TCP: the temporary server of the first start listens only on the socket.
+          readinessProbe:
+            exec:
+              command: [pg_isready, --quiet, --host=127.0.0.1, --username=postgres]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  # Kubernetes creates the volume from this template, so Argo CD does not own it and never removes it.
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 5Gi
+---
+# Only the host and the migrations reach the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: postgres
+spec:
+  podSelector:
+    matchLabels: *labels
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: askesis
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values: [host, migrations]
+      ports:
+        - port: postgres

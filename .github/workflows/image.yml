@@ -32,6 +32,8 @@ jobs:
           --label "org.opencontainers.image.revision=$GITHUB_SHA" .
       - name: Test
         run: scripts/test-image.sh askesis
+      - name: Test the Kubernetes manifests
+        run: scripts/test-manifests.sh askesis
       - name: Install Trivy
         working-directory: ${{ runner.temp }}
         run: |
