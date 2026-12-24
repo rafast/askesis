@@ -6,16 +6,17 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 
 | Term | Meaning |
 | --- | --- |
-| **Askesis** | The app. Greek for training or practice. |
-| **Daimon** | The AI agent. It explains the readiness and answers questions about the user's own data. |
+| **Askesis** | The product: the iOS app and its server. Greek for training or practice. |
+| **Daimon** | The AI agent, and the center of the product. It interprets the user's data, answers questions and makes proposals about training, recovery, goals, nutrition and wellbeing ([ADR-0023](docs/adr/0023-ios-app-around-the-daimon.md)). |
 | **Prosoche** | The daily check-in. Greek for attention to oneself. |
-| **Ataraxia** | The future mental health module. |
+| **Ataraxia** | The wellbeing module: stress, mood and calming practices. It is not therapy. Greek for tranquility. |
+| **Demo** | A separate instance with synthetic data that anyone can try without signing in ([ADR-0025](docs/adr/0025-ios-app.md)). |
 
 ## Architecture
 
 | Term | Meaning |
 | --- | --- |
-| **Module** | A part of the monolith that owns its code, its database schema and its public interface: HealthData, Prosoche, Readiness or Daimon ([ADR-0013](docs/adr/0013-module-boundaries.md)). |
+| **Module** | A part of the monolith that owns its code, its database schema and its public interface: HealthData, Prosoche, Readiness or Daimon today, and Training, Goals, Nutrition and Ataraxia as their stages start ([ADR-0013](docs/adr/0013-module-boundaries.md), [ADR-0023](docs/adr/0023-ios-app-around-the-daimon.md)). |
 | **Public interface** | The only types a module exposes to other modules, such as `IReadinessModule` and its DTOs. Everything else is `internal`. |
 | **Domain event** | A fact one module announces in memory for others to react to: `DailyDataIngested`, `ActivityIngested` or `CheckInSubmitted`. |
 | **SharedKernel** | The small shared project with the event dispatcher interface and the `LocalDay` type. No business rules. |
@@ -25,7 +26,7 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 
 | Term | Meaning |
 | --- | --- |
-| **Readiness** | How hard the user can train today. Computed every morning by the readiness engine, and again after a check-in or a new activity ([ADR-0011](docs/adr/0011-daily-readiness.md)). |
+| **Readiness** | How hard the user can train today, shown as the summary of the day. Computed every morning by the readiness engine, and again after a check-in or a new activity ([ADR-0011](docs/adr/0011-daily-readiness.md)). |
 | **Readiness category** | The result of the readiness: Push, Easy or Rest. |
 | **Push** | Recovery supports a hard session today. |
 | **Easy** | Train lightly: low intensity or short duration. |
@@ -69,6 +70,25 @@ The language of the Askesis domain. Code, documentation and the Daimon use these
 
 | Term | Meaning |
 | --- | --- |
-| **Tool** | A deterministic function the Daimon can call, such as `get_readiness` or `get_daily_metrics`. The LLM sees only what tools return ([ADR-0012](docs/adr/0012-daimon-agent-architecture.md)). |
+| **Tool** | A deterministic function the Daimon can call, such as `get_readiness` or `get_daily_metrics`. The LLM sees only what tools return, plus what the user writes or sends ([ADR-0012](docs/adr/0012-daimon-agent-architecture.md)). |
+| **Agent loop** | The code that sends the conversation to the LLM, runs the tools it asks for and repeats until there is an answer, within fixed limits ([ADR-0024](docs/adr/0024-daimon-agent-design.md)). |
+| **Proposal** | Something the Daimon suggests saving: a workout, a goal, a meal or a memory. It is saved only when the user confirms it in the app. |
+| **Memory** | A short fact the Daimon remembers between conversations, such as an injury, an equipment, a preference or an allergy. The user sees, edits and deletes each one. |
+| **Safety limit** | A rule in code that the LLM cannot change, such as a red flag, a cap or a topic the Daimon declines. |
+| **Safety text** | A fixed text, written in code in English and Portuguese, that the Daimon repeats as written. |
+| **Crisis signal** | A sign in the conversation that the user may be at risk of harming themselves. It leads to a safety text with the CVV (188), the Brazilian emotional support line. |
+| **Guidance library** | A small set of curated texts on training, recovery, nutrition and wellbeing. Each one cites its source, and so does the answer that uses it. |
 | **MCP server** | A read-only adapter that exposes the same tools to external AI clients. |
-| **Eval scenario** | A versioned input with its expected behavior, used to test the Daimon in CI. |
+| **Eval scenario** | A versioned input with its expected behavior, used to test the Daimon. |
+
+## Training, goals and nutrition
+
+| Term | Meaning |
+| --- | --- |
+| **Exercise catalog** | The closed list of exercises and stretches the Daimon can use in a workout. |
+| **Workout** | A list of exercises from the catalog with sets, repetitions and rest, proposed by the Daimon and kept in the app. What was done is an *activity*; what the watch guided is a *planned workout*. |
+| **Goal** | Something the user wants to change, in their words, turned into a measure with a target and a date. At most three are active. Code measures the progress. |
+| **Weekly review** | The Daimon's look at the week: progress of each goal and what to adjust. |
+| **Body photo** | A photo the user sends to say what they want to change. The face is covered on the iPhone, and the photo is not stored by Askesis ([ADR-0027](docs/adr/0027-photos.md)). |
+| **Meal** | What the user ate, described by text or photo. Its energy and nutrients are estimates that the user corrects before saving. |
+| **Food table** | The source of the nutrients of a food: TACO or USDA FoodData Central. |

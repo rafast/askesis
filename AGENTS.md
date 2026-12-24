@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Askesis is an AI agent for behavior change. It reads wearable recovery data, runs a short daily check-in and recommends the day's training: Push, Easy or Rest. Modular .NET 10 monolith, React + TypeScript PWA, PostgreSQL, one user.
+Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's own health data and helps with training, recovery, goals, nutrition and wellbeing. Modular .NET 10 monolith, SwiftUI app, PostgreSQL, one user.
 
 ## Read first
 
@@ -20,20 +20,25 @@ Askesis is an AI agent for behavior change. It reads wearable recovery data, run
 
 ## Domain invariants
 
-From [ADR-0011](docs/adr/0011-daily-readiness.md) and [ADR-0012](docs/adr/0012-daimon-agent-architecture.md):
+From [ADR-0011](docs/adr/0011-daily-readiness.md), [ADR-0012](docs/adr/0012-daimon-agent-architecture.md), [ADR-0024](docs/adr/0024-daimon-agent-design.md) and [ADR-0027](docs/adr/0027-photos.md):
 
+- Code calculates and protects; the LLM interprets and proposes.
+- The Daimon makes proposals, and only the user's confirmation in the app saves them. Its tools read.
 - The readiness engine decides the category and its factors. The LLM explains them and adds no reasons of its own.
 - The check-in can only lower the category.
 - Missing data, the calibration period and two hard sessions in 48 hours cap the day at Easy.
-- Red-flag rules and their safety text are fixed in code, and the Daimon repeats that text as written.
-- The Daimon sees data only through its tools, which return aggregates without personal identifiers.
+- Red-flag and crisis rules and their safety texts are fixed in code, in English and Portuguese, and the Daimon repeats the text as written.
+- Exercises come from the catalog, nutrients from the food tables and guidance from the library, with its source cited.
+- The Daimon sees data only through its tools, which return aggregates without personal identifiers, and through what the user writes or sends.
+- Photos stay in memory during the analysis and are never stored. The app covers the face before a body photo leaves the iPhone.
 - The Daimon declines diagnosis, medication, supplement dosing and restrictive diets, and suggests a professional.
 
 ## Module boundaries
 
-From [ADR-0013](docs/adr/0013-module-boundaries.md) and [ADR-0014](docs/adr/0014-data-model-and-persistence.md):
+From [ADR-0013](docs/adr/0013-module-boundaries.md), [ADR-0014](docs/adr/0014-data-model-and-persistence.md) and [ADR-0023](docs/adr/0023-ios-app-around-the-daimon.md):
 
 - Modules: HealthData, Prosoche, Readiness, Daimon. Dependencies flow HealthData and Prosoche → Readiness → Daimon.
+- Training, Goals, Nutrition and Ataraxia are created when their stage starts. The Daimon may depend on them, and they never depend on the Daimon.
 - A module reaches another only through its public interface. Everything else is `internal`.
 - Each module owns one schema and one DbContext. Other modules' data is referenced by ID and read through their interface.
 - Daily data is keyed by `LocalDay`; instants are UTC; the current time comes from `TimeProvider`.
@@ -50,4 +55,4 @@ From [ADR-0013](docs/adr/0013-module-boundaries.md) and [ADR-0014](docs/adr/0014
 ## Data and secrets
 
 - Real health data stays out of the repository, logs, fixtures and eval scenarios. Tests use synthetic data.
-- Secrets (Garmin and Linear keys, tokens) come from the environment or .NET user secrets and stay out of commits and chat.
+- Secrets (Anthropic, Garmin and Linear keys, tokens) come from the environment or .NET user secrets and stay out of commits and chat.

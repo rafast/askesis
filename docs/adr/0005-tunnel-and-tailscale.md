@@ -1,6 +1,6 @@
 # ADR-0005: Expose with Cloudflare Tunnel, administer with Tailscale
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0026](0026-sign-in-with-pocket-id.md)
 - **Date:** 2026-12-11
 
 ## Context

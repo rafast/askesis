@@ -1,6 +1,6 @@
 # ADR-0012: Daimon agent architecture: tools, MCP and data boundaries
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0023](0023-ios-app-around-the-daimon.md), [ADR-0024](0024-daimon-agent-design.md) and [ADR-0027](0027-photos.md)
 - **Date:** 2026-12-12
 
 ## Context

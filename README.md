@@ -2,11 +2,11 @@
 
 > *Askesis* (ἄσκησις) — Greek for "training" or "practice". The Stoics used it for the daily exercises that shape who you are.
 
-Askesis is an AI agent that supports long-term behavior change for longevity, physical health and mental health. It reads recovery data from a wearable, runs a short daily check-in and recommends the day's training: push, go easy or rest.
+Askesis is an iOS app built around an AI agent, the Daimon, that supports long-term behavior change for longevity, physical health and mental health. The Daimon reads sleep, recovery and training data from a wearable, answers questions about it and helps with training, recovery, goals, nutrition and wellbeing. Code calculates and sets the safety limits; the LLM interprets and proposes.
 
 ## Status
 
-Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
+Phase 0 — Foundation, almost done. The agent and the iOS app are designed and not built yet. See the [roadmap](docs/architecture.md#roadmap).
 
 ## Naming
 
@@ -15,14 +15,14 @@ Phase 0 — Foundation. See the [roadmap](docs/architecture.md#roadmap).
 | **Askesis** | training, practice | The app |
 | **Daimon** | the inner guide (Marcus Aurelius) | The AI agent |
 | **Prosoche** | attention to oneself | Daily check-in |
-| **Ataraxia** | tranquility | Mental health module (future) |
+| **Ataraxia** | tranquility | Wellbeing module (future) |
 
 ## Architecture at a glance
 
 - **Backend:** .NET (API, agent, ingestion worker)
-- **Frontend:** React + TypeScript
+- **App:** SwiftUI for iOS 27, with a client generated from the OpenAPI document
 - **Database:** PostgreSQL
-- **LLM:** external API behind a provider interface (local models optional)
+- **LLM:** Claude through the Anthropic API, behind a provider interface
 - **Infrastructure:** self-hosted homelab — Proxmox VE, k3s, GitOps (Argo CD), Cloudflare Tunnel, Tailscale
 - **Security:** gitleaks, CodeQL, image scan and SBOM (Trivy), signed images (cosign), DAST (OWASP ZAP)
 - **Observability:** VictoriaMetrics, Grafana, Loki
@@ -102,7 +102,7 @@ Branch names, commit messages, versioning and pull request rules are in [CONTRIB
 askesis/
 ├── src/
 │   ├── backend/        .NET solution (API, Daimon agent, ingestion)
-│   └── frontend/       React app
+│   └── frontend/       Empty, to be replaced by ios/, the SwiftUI app
 ├── tests/              Cross-cutting and end-to-end tests
 ├── infra/
 │   ├── k8s/            Kubernetes manifests (Kustomize)

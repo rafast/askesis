@@ -1,6 +1,6 @@
 # ADR-0011: Daily readiness: rules decide, the LLM explains
 
-- **Status:** Accepted, refined by [ADR-0013](0013-module-boundaries.md) and [ADR-0019](0019-garmin-ingestion-and-session-effort.md)
+- **Status:** Accepted, refined by [ADR-0013](0013-module-boundaries.md), [ADR-0019](0019-garmin-ingestion-and-session-effort.md), [ADR-0023](0023-ios-app-around-the-daimon.md) and [ADR-0025](0025-ios-app.md)
 - **Date:** 2026-12-12
 
 > **Refined by ADR-0013:** the readiness engine lives in its own Readiness module, not in the Daimon module. The Daimon's `get_readiness` tool calls it. Everything else in this ADR stands.
