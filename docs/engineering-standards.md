@@ -73,25 +73,26 @@ The application handles personal health data, so security is designed in, not ad
 - **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*). Every image is scanned by Trivy, which also lists its content (SBOM), and signed with cosign; a high or critical vulnerability that has a fix fails the build (*In place*). The signature is verified before deploy. *Planned (Phase 0).*
 - **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; TypeScript joins with the frontend. *In place.* It is free for public repositories and reports in the pull request without another service.
 - **Dynamic analysis:** OWASP ZAP against staging, once it exists. *Planned (Phase 2).*
-- **Privacy (LGPD and GDPR):** data minimization, encryption in transit, encrypted backups, disk encryption before a second user ([ADR-0021](adr/0021-production-platform.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
+- **Privacy (LGPD and GDPR):** data minimization, encryption in transit, disk encryption and backups outside the house before a second user ([ADR-0021](adr/0021-production-platform.md), [ADR-0022](adr/0022-local-backups.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
 
 ## 6. Delivery
 
-Decided in [ADR-0021](adr/0021-production-platform.md). The image is *in place*; the deployment is *planned (Phase 0)*.
+Decided in [ADR-0021](adr/0021-production-platform.md). The image and the manifests are *in place*; the deployment is *planned (Phase 0)*.
 
 - **One artifact:** each merge to `main` builds one signed image, and a release deploys that same image. Only configuration changes between environments.
 - **The image is tested as production runs it:** `scripts/test-image.sh` starts it read-only and without privileges, against a real PostgreSQL. It has no shell and no root user.
 - **Production changes only with a release:** merging the release pull request is the deploy button.
 - **GitOps:** Argo CD applies the manifests of the latest release tag. The server pulls changes, so CI never holds production credentials.
 - **Release automation:** release-please tags versions; images are tagged with the version and the commit SHA.
-- **Migrations** run as a separate job before each version, after a backup. Each one keeps the previous version working.
+- **Migrations** run as a separate job before each version. Each one keeps the previous version working.
+- **The manifests are tested in a real cluster:** `scripts/test-manifests.sh` applies them to a throwaway k3s and checks the database roles, who can reach PostgreSQL and that the data survives a restart.
 - **DORA metrics** (deployment frequency, lead time, change failure rate, time to restore) are tracked from Git and deployment history. *Planned (Phase 2).*
 
 ## 7. Infrastructure and operations
 
 - **Infrastructure as code:** the private `homelab` repository provisions and hardens the servers with OpenTofu and Ansible; the Kubernetes manifests here use Kustomize. *Planned (Phase 0).*
 - **Hardening:** SSH by key only and never exposed, firewall, automatic security updates, no inbound ports (Cloudflare Tunnel, Tailscale). See ADR-0005.
-- **Backups:** one per night, encrypted by restic and stored outside the house, with a **restore test every month**. A backup that was never restored is not a backup.
+- **Backups:** Proxmox copies the whole virtual machine every night to another disk of the server ([ADR-0022](adr/0022-local-backups.md)). A backup that was never restored is not a backup, so a restore is tested before real data enters. *Planned (Phase 0).*
 - **Runbooks** for the likely incidents: server down, disk full, failed deploy, expired wearable token.
 
 ## 8. Observability

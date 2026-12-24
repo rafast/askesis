@@ -1,6 +1,6 @@
 # ADR-0014: Data model and persistence
 
-- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md), [ADR-0020](0020-latest-raw-payload.md) and [ADR-0021](0021-production-platform.md)
+- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md), [ADR-0020](0020-latest-raw-payload.md), [ADR-0021](0021-production-platform.md) and [ADR-0022](0022-local-backups.md)
 - **Date:** 2026-12-21
 
 ## Context

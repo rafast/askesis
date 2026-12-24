@@ -1,0 +1,24 @@
+# Askesis in Kubernetes (ADR-0021). Nothing here belongs to one installation: whoever deploys it chooses
+# the namespace and creates in it, before the first deploy:
+#
+#   Secret     askesis-database   postgres-password, migrator-password and host-password, letters and digits only
+#   ConfigMap  askesis-access     Access__TeamDomain and Access__Audience, from Cloudflare Access
+#   Secret     askesis-garmin     api-key (optional: without it, nothing is read from Garmin)
+#
+# Argo CD applies one wave at a time and stops when one fails: the database (0), the migrations (1), the host (2).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - postgres.yaml
+  - migrations.yaml
+  - host.yaml
+
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - roles.sql
+
+images:
+  - name: ghcr.io/rafast/askesis
+    newTag: 0.1.0 # x-release-please-version

@@ -105,7 +105,7 @@ askesis/
 │   └── frontend/       React app
 ├── tests/              Cross-cutting and end-to-end tests
 ├── infra/
-│   ├── k8s/            Kubernetes manifests (base + production overlay)
+│   ├── k8s/            Kubernetes manifests (Kustomize)
 │   └── docker/         Container build files
 ├── docs/               Architecture, engineering standards, ADRs and agent docs
 ├── scripts/            Helper scripts

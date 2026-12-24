@@ -1,0 +1,56 @@
+# Applies the pending migrations before each new version. If it fails, Argo CD stops here and the version
+# already running stays up.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrations
+  labels: &labels
+    app.kubernetes.io/name: askesis
+    app.kubernetes.io/component: migrations
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 2
+  # Also covers the minutes between a release tag and its image being published.
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrations
+          image: ghcr.io/rafast/askesis
+          args: [migrate]
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: askesis-database
+                  key: migrator-password
+            - name: ConnectionStrings__Askesis
+              value: Host=postgres;Database=askesis;Username=askesis_migrator;Password=$(DATABASE_PASSWORD)
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
