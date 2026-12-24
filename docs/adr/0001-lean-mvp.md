@@ -1,6 +1,6 @@
 # ADR-0001: Start with a lean MVP: daily training recommendation
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0023](0023-ios-app-around-the-daimon.md)
 - **Date:** 2026-12-11
 
 ## Context

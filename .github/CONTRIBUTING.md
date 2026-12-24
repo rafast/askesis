@@ -100,7 +100,7 @@ Askesis is an application, not a library. Its public API is:
 ### The 0.x phase
 
 - While the version is `0.x`, the API is not stable: breaking changes and new features bump MINOR (`0.3.0` → `0.4.0`), and fixes bump PATCH.
-- `1.0.0` is released when the MVP (Phase 1) is in daily use and the HTTP API is documented with OpenAPI. To release it, add the footer `Release-As: 1.0.0` to a commit on `main`.
+- `1.0.0` is released when the first version (Phase 1) is in daily use and the HTTP API is documented with OpenAPI. To release it, add the footer `Release-As: 1.0.0` to a commit on `main`.
 
 ### One version for the whole repository
 

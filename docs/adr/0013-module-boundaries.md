@@ -1,6 +1,6 @@
 # ADR-0013: Module boundaries of the modular monolith
 
-- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md)
+- **Status:** Accepted, refined by [ADR-0019](0019-garmin-ingestion-and-session-effort.md) and [ADR-0023](0023-ios-app-around-the-daimon.md)
 - **Date:** 2026-12-21
 
 ## Context

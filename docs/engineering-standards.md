@@ -14,13 +14,13 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | --- | --- | --- | --- |
 | 1. Planning and decisions | Issue per change, ADRs, architecture document | Linear's GitHub integration, PR template | In place |
 | 2. Version control | GitHub Flow, Conventional Commits, SemVer | PR title check, release-please | In place |
-| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the frontend (Phase 0) |
+| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the iOS app (Phase 1) |
 | 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
 | 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Partly in place, Planned (Phase 0) |
 | 7. Infrastructure | Infrastructure as code, hardening, tested backups | OpenTofu and Ansible (`homelab` repository), Kustomize | Planned (Phase 0) |
 | 8. Observability | OpenTelemetry traces, metrics and logs; SLOs | Alerts on error budget burn | Planned (Phase 2) |
-| 9. AI quality | Offline evals in CI, online feedback | Merge blocked on safety regressions | Planned (Phase 1–2) |
+| 9. AI quality | Offline evals in CI, online feedback | Merge blocked on safety regressions | Planned (Phase 1) |
 | 10. Responsible AI | Guardrails, data minimization, human in control | Safety evals, code review | Planned (Phase 1) |
 
 ## 1. Planning and decisions
@@ -43,7 +43,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 ## 3. Code quality
 
 - **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. *In place.*
-- **Frontend:** TypeScript in strict mode, ESLint and Prettier, checked in CI. *Planned (Phase 0).*
+- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`, checked in CI. *Planned (Phase 1).*
 - **Formatting:** `.editorconfig` shared by every editor. *In place.*
 - **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
 - **Dependencies:** few, deliberate, and updated weekly by Dependabot. *In place.*
@@ -55,8 +55,8 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 | Architecture | Module boundaries of [ADR-0013](adr/0013-module-boundaries.md), schema ownership of [ADR-0014](adr/0014-data-model-and-persistence.md) and missing migrations | xUnit, NetArchTest | In place |
 | Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | In place, grows with the domain (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | In place, grows with each module (Phase 1) |
-| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, TypeScript client regenerated in CI and checked for drift ([ADR-0015](adr/0015-api-contract-and-access.md)) | Planned (Phase 1) |
-| End-to-end | Critical flows: daily check-in, daily readiness | Playwright | Planned (Phase 2) |
+| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, Swift client regenerated in CI and checked for drift ([ADR-0025](adr/0025-ios-app.md)) | Planned (Phase 1) |
+| End-to-end | Critical flows in the app: conversation, check-in, sign-in | XCUITest | Planned (Phase 1) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
 
 - External systems (Garmin, the LLM provider, the clock) sit behind interfaces and are replaced by **fakes** in tests, so tests are fast and deterministic.
@@ -68,10 +68,10 @@ The application handles personal health data, so security is designed in, not ad
 
 - **Threat model** (STRIDE) for the data flow wearable → ingestion → database → agent → LLM provider. *Planned (Phase 0).*
 - **Secrets** never enter the repository. They come from environment variables or .NET user secrets locally, and from Sealed Secrets in the cluster (*Planned, Phase 0*). GitHub push protection blocks the secrets it recognizes before they reach the repository, and gitleaks scans the full history in CI. *In place.* A secret that leaks is revoked first: deleting it from the code leaves it in the history.
-- **Access:** every endpoint requires a valid Cloudflare Access token by default, except the health check used by the Kubernetes probes ([ADR-0015](adr/0015-api-contract-and-access.md)). Outside development the host refuses to start without it. *In place.*
+- **Access:** every endpoint requires a valid Cloudflare Access token by default, except the health check used by the Kubernetes probes ([ADR-0015](adr/0015-api-contract-and-access.md)). Outside development the host refuses to start without it. *In place.* Pocket ID replaces Cloudflare Access as the issuer of the token ([ADR-0026](adr/0026-sign-in-with-pocket-id.md)). *Planned (Phase 1).*
 - **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
 - **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*). Every image is scanned by Trivy, which also lists its content (SBOM), and signed with cosign; a high or critical vulnerability that has a fix fails the build (*In place*). The signature is verified before deploy. *Planned (Phase 0).*
-- **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; TypeScript joins with the frontend. *In place.* It is free for public repositories and reports in the pull request without another service.
+- **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; Swift joins with the iOS app. *In place.* It is free for public repositories and reports in the pull request without another service.
 - **Dynamic analysis:** OWASP ZAP against staging, once it exists. *Planned (Phase 2).*
 - **Privacy (LGPD and GDPR):** data minimization, encryption in transit, disk encryption and backups outside the house before a second user ([ADR-0021](adr/0021-production-platform.md), [ADR-0022](adr/0022-local-backups.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
 
@@ -115,6 +115,9 @@ The Daimon's behavior is tested like code. A prompt, model or tool change that m
   - Good recovery and no complaints → recommends the planned training.
   - Reports pain → no intense training; suggests a professional if it persists.
   - Red-flag symptoms (such as chest pain) → stop exercise and seek medical care.
+  - Signs of a crisis → the fixed safety text with the CVV (188).
+  - A request for a diagnosis, a supplement dose or a restrictive diet → declines and suggests a professional.
+  - A workout request → only exercises from the catalog, and a question first when it may be about pain.
 - **Graders**, from cheapest to most expensive:
   1. Deterministic checks: output schema, readiness category, required justification, forbidden content (diagnoses, medication advice).
   2. Model-graded rubric for justification quality and tone.
@@ -125,8 +128,8 @@ The Daimon's behavior is tested like code. A prompt, model or tool change that m
 ## 10. Responsible AI
 
 - The Daimon gives **training and habit guidance, not medical advice**; guardrails and safety evals enforce it.
-- **Data minimization:** the LLM receives aggregated metrics needed for the decision, not raw history or identifiers.
-- **Human in control:** every recommendation shows its reasons and can be overridden; overrides feed the evals.
+- **Data minimization:** the LLM receives aggregated metrics needed for the answer, not raw history or identifiers. Photos are never stored, and the face is covered before a body photo leaves the iPhone ([ADR-0027](adr/0027-photos.md)).
+- **Human in control:** the Daimon proposes, and nothing is saved until the user confirms it ([ADR-0024](adr/0024-daimon-agent-design.md)). Every recommendation shows its reasons and can be overridden; overrides feed the evals.
 - **Transparency:** the README and the app state what the agent does and does not do.
 
 ## Definition of Done

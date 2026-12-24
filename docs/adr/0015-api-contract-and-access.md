@@ -1,6 +1,6 @@
 # ADR-0015: API contract and access
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0025](0025-ios-app.md) (Swift client and demo) and [ADR-0026](0026-sign-in-with-pocket-id.md) (sign-in)
 - **Date:** 2026-12-21
 
 ## Context

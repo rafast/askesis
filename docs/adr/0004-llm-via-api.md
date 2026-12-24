@@ -1,6 +1,6 @@
 # ADR-0004: Use an external LLM API behind a provider interface
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0024](0024-daimon-agent-design.md)
 - **Date:** 2026-12-11
 
 ## Context
