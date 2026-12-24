@@ -1,0 +1,17 @@
+# Changelog
+
+## [0.2.0](https://github.com/rafast/askesis/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* **api:** store the daily check-in in PostgreSQL ([#9](https://github.com/rafast/askesis/issues/9)) ([45bff27](https://github.com/rafast/askesis/commit/45bff27a3e321d7113257440baa76ce3add7ad7f))
+* **api:** validate the Cloudflare Access token ([#12](https://github.com/rafast/askesis/issues/12)) ([4081bd6](https://github.com/rafast/askesis/commit/4081bd6fdbcb774230333023aba47b0e371c30d0))
+* **infra:** run PostgreSQL and the migrations in Kubernetes ([#20](https://github.com/rafast/askesis/issues/20)) ([76d47dc](https://github.com/rafast/askesis/commit/76d47dc641ab7fc42f10bafc1d4f73b0c86d2af0))
+* **ingestion:** read wearable data from Garmin ([#16](https://github.com/rafast/askesis/issues/16)) ([a62ae59](https://github.com/rafast/askesis/commit/a62ae5931108fac86d1db680569964a6fba58522))
+* **ingestion:** store and read wearable data ([#15](https://github.com/rafast/askesis/issues/15)) ([6eb73f0](https://github.com/rafast/askesis/commit/6eb73f0a12e011e432df8e1bdf274c5644536d29))
+
+
+### Bug Fixes
+
+* **ci:** sign the published image by its registry address ([#19](https://github.com/rafast/askesis/issues/19)) ([18049fd](https://github.com/rafast/askesis/commit/18049fd67b5fc023d7fd9f772f1b9125b0ea7b87))
