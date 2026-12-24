@@ -110,13 +110,30 @@ Askesis is an application, not a library. Its public API is:
 
 ## Pull requests
 
-- Title follows Conventional Commits (it becomes the squash commit).
+- Title follows Conventional Commits. The title and the body become the squash commit, so the reason for a change stays in the Git history.
 - One logical change per PR; prefer small PRs.
 - Keep `Closes ASK-12` in the description (the template has it), so Linear closes the issue on merge.
 
 ## Local setup
 
 Requires the .NET 10 SDK, Docker and the [GitHub CLI](https://cli.github.com) (`gh auth login`). Run `scripts/verify.sh` before you push: it is the same script CI runs, and `--fast` skips what needs Docker. There are no Git hooks to install: the rules are enforced in CI.
+
+## A second clone for an implementer agent
+
+An agent that implements a card works in its own clone, with an empty database next to the developer's one ([ADR-0028](../docs/adr/0028-implementer-reviewer-and-qa.md)). Create this `.env` file, which Git ignores, at the root of that clone **before** the first `docker compose`:
+
+```
+COMPOSE_PROJECT_NAME=askesis-implementer
+ASKESIS_DATABASE_PORT=5433
+```
+
+`docker compose` reads it and creates a separate database. The host needs the same port:
+
+```bash
+ConnectionStrings__Askesis="Host=localhost;Port=5433;Database=askesis;Username=askesis" dotnet run --project src/backend/Askesis.Host
+```
+
+The tests need none of this: they start their own PostgreSQL.
 
 ## Linear and GitHub
 

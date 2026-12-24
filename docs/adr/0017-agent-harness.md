@@ -1,6 +1,6 @@
 # ADR-0017: Agent harness: instructions in one place, rules the machine checks
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0028](0028-implementer-reviewer-and-qa.md)
 - **Date:** 2026-12-21
 
 ## Context
