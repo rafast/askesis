@@ -120,20 +120,38 @@ Requires the .NET 10 SDK, Docker and the [GitHub CLI](https://cli.github.com) (`
 
 ## A second clone for an implementer agent
 
-An agent that implements a card works in its own clone, with an empty database next to the developer's one ([ADR-0028](../docs/adr/0028-implementer-reviewer-and-qa.md)). Create this `.env` file, which Git ignores, at the root of that clone **before** the first `docker compose`:
-
-```
-COMPOSE_PROJECT_NAME=askesis-implementer
-ASKESIS_DATABASE_PORT=5433
-```
-
-`docker compose` reads it and creates a separate database. The host needs the same port:
+An agent that implements a card works in its own clone, with an empty database next to the developer's one ([ADR-0028](../docs/adr/0028-implementer-reviewer-and-qa.md)):
 
 ```bash
-ConnectionStrings__Askesis="Host=localhost;Port=5433;Database=askesis;Username=askesis" dotnet run --project src/backend/Askesis.Host
+git clone https://github.com/rafast/askesis.git ../askesis-implementer
 ```
 
-The tests need none of this: they start their own PostgreSQL.
+```bash
+../askesis-implementer/scripts/prepare-implementer.sh
+```
+
+The script writes the `.env` file, which Git ignores and `docker compose` reads. Run it **before** the first `docker compose`: without it, that folder uses the developer's database.
+
+### With Orca
+
+[Orca](https://orca.dev) creates one worktree per card inside that clone, on the branch that Linear suggests, and [`orca.yaml`](../orca.yaml) runs the same script in it before the agent starts.
+
+Once:
+
+1. Add the clone to Orca, not the developer's folder.
+2. In **Settings → Agents**, remove the option that skips the approval of commands, such as `--yolo`. Orca adds it by default, and a worktree does not keep an agent away from the rest of the machine.
+
+For each card, create a workspace from the Linear issue and send the prompt that Orca fills in, which holds the number and the link of the card. [AGENTS.md](../AGENTS.md#implementing-a-card) tells the agent the rest.
+
+The worktrees share one database, so work on one card at a time. To empty that database, name the project, because without the name the command may delete the developer's data:
+
+```bash
+docker compose --project-name askesis-implementer down --volumes
+```
+
+### Running the host
+
+`scripts/run-host.sh` starts the database of the folder it is in and runs the host against it. The tests need none of this: they start their own PostgreSQL.
 
 ## Linear and GitHub
 

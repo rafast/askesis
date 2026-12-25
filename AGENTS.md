@@ -24,7 +24,10 @@ Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's
 When the developer hands you a Linear card to implement ([ADR-0028](docs/adr/0028-implementer-reviewer-and-qa.md)):
 
 - The card is the request to create the branch, push it and open **one** pull request. The merge belongs to the developer or to the pipeline.
+- Read the whole card before anything else. In Orca, `orca linear issue --current --full --json` prints it. When you cannot read it, ask the developer to paste it.
+- Show a short plan, with the files you will change and the tests you will write, and wait for the developer's approval before you write code.
 - Work in your own clone, with its own database ([CONTRIBUTING](.github/CONTRIBUTING.md#a-second-clone-for-an-implementer-agent)). Use synthetic data only, and leave the Keychain, Garmin and the developer's database alone.
+- Run the host with `scripts/run-host.sh`, which uses the database of your folder.
 - Change only what the card's scope lists. Something else worth fixing goes into the pull request's notes.
 - Stop and ask when the card, an ADR and the code disagree, or when a decision is missing.
 - Change an existing test only as the card allows.
