@@ -8,7 +8,8 @@ namespace Askesis.Host.Access;
 
 /// <summary>
 /// Validates the Pocket ID access token of every request (ADR-0026). A request without a valid
-/// token is rejected, even when it reaches the API through an internal path.
+/// token is rejected, even when it reaches the API through an internal path. A valid token of
+/// anyone other than the configured user is refused.
 /// </summary>
 internal static class PocketIdAccess
 {
@@ -16,8 +17,8 @@ internal static class PocketIdAccess
     public const string MetadataClient = "pocket-id-metadata";
 
     /// <summary>
-    /// Requires a valid token on every endpoint, except those that allow anonymous requests explicitly.
-    /// Only the Development environment can turn this off.
+    /// Requires a valid token of the configured user on every endpoint, except those that allow
+    /// anonymous requests explicitly. Only the Development environment can turn this off.
     /// </summary>
     public static void AddPocketIdAccess(this WebApplicationBuilder builder)
     {
@@ -31,6 +32,7 @@ internal static class PocketIdAccess
 
         var issuer = Required(builder.Configuration, "Access:Issuer");
         var audience = Required(builder.Configuration, "Access:Audience");
+        var userId = ParseUserId(Required(builder.Configuration, "Access:UserId"));
         var issuerUri = ParseIssuer(issuer, builder.Environment);
         // HttpDocumentRetriever refuses http by default. The only exception is the loopback issuer
         // that Development already accepted above.
@@ -69,7 +71,25 @@ internal static class PocketIdAccess
             };
         });
 
-        authorization.SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+        // RequireAuthorization() uses the default policy; endpoints without metadata use the fallback.
+        var policy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .RequireClaim("sub", userId)
+            .Build();
+        authorization.SetDefaultPolicy(policy);
+        authorization.SetFallbackPolicy(policy);
+    }
+
+    private static string ParseUserId(string userId)
+    {
+        if (Guid.TryParseExact(userId, "D", out var id)
+            && string.Equals(userId, id.ToString("D"), StringComparison.Ordinal))
+        {
+            return userId;
+        }
+
+        throw new InvalidOperationException(
+            "Access:UserId must be the user's ID in Pocket ID, a UUID in lowercase with hyphens, not a username or an email.");
     }
 
     private static Uri ParseIssuer(string issuer, IHostEnvironment environment)

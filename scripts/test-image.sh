@@ -90,7 +90,8 @@ echo "==> Production refuses to start without Pocket ID"
 expect_failure "Set Access:Issuer" --env "ConnectionStrings__Askesis=$connection" --env Access__Disabled=true "$image"
 
 echo "==> Production is healthy and rejects a request without a token"
-start_host --env Access__Issuer=https://id.askesis.test --env Access__Audience=askesis-tests
+start_host --env Access__Issuer=https://id.askesis.test --env Access__Audience=askesis-tests \
+  --env Access__UserId=01900000-0000-7000-8000-000000000001
 expect /api/checkins/2026-01-01 401
 
 echo "==> The host reads the migrated database"

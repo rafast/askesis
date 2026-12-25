@@ -51,7 +51,7 @@ dotnet run --project src/backend/Askesis.Host
 
 ### Settings
 
-Outside development, the host does not start without the connection string, the Access issuer and the Access audience. In environment variables, write `:` as `__`, such as `Access__Audience`.
+Outside development, the host does not start without the connection string, the Access issuer, the Access audience and the Access user ID. In environment variables, write `:` as `__`, such as `Access__Audience`.
 
 | Setting | Meaning |
 | --- | --- |
@@ -59,6 +59,7 @@ Outside development, the host does not start without the connection string, the 
 | `User:TimeZone` | The user's IANA time zone. Default: `America/Sao_Paulo`. |
 | `Access:Issuer` | Address of Pocket ID, such as `https://id.example.com`. |
 | `Access:Audience` | Resource URI of the Askesis API in Pocket ID. |
+| `Access:UserId` | ID of the only Pocket ID user who may use the API: a UUID in lowercase with hyphens. |
 | `Access:Disabled` | Turns the Access check off. Works only in development. |
 | `Garmin:ApiKey` | Key of the Garmin Personal API. Without it the ingestion is off. |
 | `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. In production, `migrate` does it in a separate run. |
@@ -72,7 +73,7 @@ scripts/pocket-id.sh
 Access__Disabled=false scripts/run-host.sh
 ```
 
-`scripts/pocket-id.sh token` prints an access token for `tester`. `scripts/pocket-id.sh token other` does the same for the other user. `scripts/pocket-id.sh link` prints a one-time sign-in link. `scripts/pocket-id.sh stop` stops Pocket ID and keeps its data.
+`scripts/pocket-id.sh token` prints an access token for `tester`. `scripts/pocket-id.sh token other` does the same for the other user, who gets `403`. `scripts/pocket-id.sh link` prints a one-time sign-in link. `scripts/pocket-id.sh stop` stops Pocket ID and keeps its data.
 
 `docker compose down --volumes` also deletes the health data in the local database.
 
