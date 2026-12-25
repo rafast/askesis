@@ -78,6 +78,7 @@ if (app.Environment.IsDevelopment())
 
 // The Kubernetes probes call it from inside the cluster, without a token.
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapMe();
 app.MapProsocheModule();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

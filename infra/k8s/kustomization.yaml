@@ -2,7 +2,7 @@
 # the namespace and creates in it, before the first deploy:
 #
 #   Secret     askesis-database   postgres-password, migrator-password and host-password, letters and digits only
-#   ConfigMap  askesis-access     Access__Issuer and Access__Audience, from Pocket ID
+#   ConfigMap  askesis-access     Access__Issuer, Access__Audience and Access__UserId, from Pocket ID
 #   Secret     askesis-garmin     api-key (optional: without it, nothing is read from Garmin)
 #
 # Argo CD applies one wave at a time and stops when one fails: the database (0), the migrations (1), the host (2).
