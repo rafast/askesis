@@ -14,7 +14,7 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | --- | --- | --- | --- |
 | 1. Planning and decisions | Issue per change, ADRs, architecture document | Linear's GitHub integration, PR template | In place |
 | 2. Version control | GitHub Flow, Conventional Commits, SemVer | PR title check, release-please | In place |
-| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET, Planned for the iOS app (Phase 1) |
+| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET and the iOS app, except CI |
 | 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
 | 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Partly in place, Planned (Phase 0) |
@@ -43,7 +43,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 ## 3. Code quality
 
 - **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. APIs that break a convention, such as `DateTime.UtcNow`, are banned in [BannedSymbols.txt](../src/backend/BannedSymbols.txt) and fail the build. *In place.*
-- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`, checked in CI. *Planned (Phase 1).*
+- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`. The checks are in place. CI is still planned.
 - **Formatting:** `.editorconfig` shared by every editor. *In place.*
 - **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
 - **Dependencies:** few, deliberate, and updated weekly by Dependabot. *In place.*

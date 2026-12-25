@@ -34,7 +34,7 @@ jobs:
             ingestion
             domain
             db
-            web
+            ios
             infra
             ci
             docs

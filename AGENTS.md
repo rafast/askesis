@@ -8,6 +8,7 @@ Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's
 - **Decisions:** the ADRs in [docs/adr/](docs/adr/) for the area you change. When your change contradicts an ADR, stop and raise it: decisions change through a new ADR.
 - **Quality bar:** [docs/engineering-standards.md](docs/engineering-standards.md).
 - **Backend code:** [src/backend/AGENTS.md](src/backend/AGENTS.md), before you change anything in `src/backend`.
+- **iOS app:** [src/ios/AGENTS.md](src/ios/AGENTS.md), before you change anything in `src/ios`.
 - **Issue tracker and domain docs for skills:** [docs/agents/](docs/agents/).
 
 ## Workflow
@@ -64,6 +65,7 @@ From [ADR-0013](docs/adr/0013-module-boundaries.md), [ADR-0014](docs/adr/0014-da
 ## Done means verified
 
 - Run `scripts/verify.sh --fast` while you work and `scripts/verify.sh` before you finish, and report its output.
+- When `src/ios` changes, run `scripts/verify-ios.sh`.
 - When the Dockerfile or the way the host starts changes, also build the image and run `scripts/test-image.sh`.
 - When the manifests in `infra/k8s` or the migrations change, also build the image and run `scripts/test-manifests.sh`.
 - When an architecture test fails, its message says how to fix the code: fix the code. Architecture rules change only through a new ADR.

@@ -6,17 +6,18 @@ obj/
 .vs/
 TestResults/
 
-# Node
-node_modules/
-dist/
-coverage/
-
 # Env and secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+src/ios/build/
 
 # OS / IDE
 .DS_Store
