@@ -63,7 +63,7 @@ k label namespace askesis pod-security.kubernetes.io/enforce=restricted >/dev/nu
 k create secret generic askesis-database --from-literal=postgres-password=admin \
   --from-literal=migrator-password=migrator --from-literal=host-password=host >/dev/null
 k create configmap askesis-access --from-literal=Access__Audience=askesis-tests \
-  --from-literal=Access__TeamDomain=askesis-tests.cloudflareaccess.com >/dev/null
+  --from-literal=Access__Issuer=https://id.askesis.test >/dev/null
 
 kubectl kustomize infra/k8s | sed "s|image: ghcr.io/rafast/askesis:.*|image: docker.io/library/$name:test|" > "$work/manifests.yaml"
 # One wave of Argo CD: the resources without the annotation are in wave 0.

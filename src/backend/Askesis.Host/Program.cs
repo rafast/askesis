@@ -30,7 +30,7 @@ var userTimeZone = builder.Configuration["User:TimeZone"]
 
 if (!onlyMigrates)
 {
-    builder.AddCloudflareAccess();
+    builder.AddPocketIdAccess();
 }
 
 builder.Services.AddSingleton(TimeProvider.System);

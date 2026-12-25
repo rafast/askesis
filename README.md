@@ -51,14 +51,14 @@ dotnet run --project src/backend/Askesis.Host
 
 ### Settings
 
-Outside development, the host does not start without the connection string, the Access team domain and the Access audience. In environment variables, write `:` as `__`, such as `Access__Audience`.
+Outside development, the host does not start without the connection string, the Access issuer and the Access audience. In environment variables, write `:` as `__`, such as `Access__Audience`.
 
 | Setting | Meaning |
 | --- | --- |
 | `ConnectionStrings:Askesis` | PostgreSQL connection string. |
 | `User:TimeZone` | The user's IANA time zone. Default: `America/Sao_Paulo`. |
-| `Access:TeamDomain` | Cloudflare Access team host, such as `my-team.cloudflareaccess.com`. |
-| `Access:Audience` | Audience (AUD) tag of the Cloudflare Access application. |
+| `Access:Issuer` | Address of Pocket ID, such as `https://id.example.com`. |
+| `Access:Audience` | Resource URI of the Askesis API in Pocket ID. |
 | `Access:Disabled` | Turns the Access check off. Works only in development. |
 | `Garmin:ApiKey` | Key of the Garmin Personal API. Without it the ingestion is off. |
 | `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. In production, `migrate` does it in a separate run. |
