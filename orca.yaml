@@ -1,0 +1,6 @@
+# Orca creates one worktree per card. This gives each one the implementer's database before the agent starts (ADR-0028).
+# Reference: https://orca.dev/docs/model/orca-yaml
+scripts:
+  setup: scripts/prepare-implementer.sh
+
+setupAgentStartupPolicy: wait-for-setup
