@@ -8,6 +8,11 @@
 
 Closes ASK-
 
+## How it works
+
+<!-- How the change works and why it was done this way, for someone who will maintain it.
+     Point to the critical part (file and line) and say what differs from the card. -->
+
 ## How to test
 
 <!-- Steps to verify the change. -->

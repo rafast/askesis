@@ -15,8 +15,21 @@ Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's
 2. Branch from an up-to-date `main` with the issue's Linear branch name, such as `ask-12-daily-check-in`.
 3. The pull request title follows Conventional Commits with a type and scope from [pr-title.yml](.github/workflows/pr-title.yml). The body follows the template and keeps `Closes ASK-<n>`. Pull requests are squash merged.
 4. Commits use the developer's Git identity and keep your `Co-Authored-By` trailer.
-5. Push and open pull requests when the developer asks.
+5. Push and open pull requests when the developer asks. The body of the pull request becomes the commit message on `main`, so remove the template's comments. GitHub adds the `Co-Authored-By` trailers of the commits.
 6. Repository artifacts (code, docs, commits, issues, pull requests) are in English.
+
+## Implementing a card
+
+When the developer hands you a Linear card to implement ([ADR-0028](docs/adr/0028-implementer-reviewer-and-qa.md)):
+
+- The card is the request to create the branch, push it and open **one** pull request. The merge belongs to the developer or to the pipeline.
+- Work in your own clone, with its own database ([CONTRIBUTING](.github/CONTRIBUTING.md#a-second-clone-for-an-implementer-agent)). Use synthetic data only, and leave the Keychain, Garmin and the developer's database alone.
+- Change only what the card's scope lists. Something else worth fixing goes into the pull request's notes.
+- Stop and ask when the card, an ADR and the code disagree, or when a decision is missing.
+- Change an existing test only as the card allows.
+- In the pull request, explain how the change works, why, where the critical part is and what differs from the card.
+
+To write a card, follow the [card template](docs/agents/implementation-cards.md).
 
 ## Domain invariants
 

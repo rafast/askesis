@@ -7,6 +7,8 @@ Work for this repository is tracked in Linear, team **Askesis** (key `ASK`). The
 - One issue per change, with a problem statement and what "done" means.
 - Label it with the change type: **Feature**, **Improvement**, **Bug** or **Chore**.
 - Statuses: Backlog, Todo, In Progress, In Review, Done, Canceled, Duplicate. The integration moves an issue to In Progress, In Review and Done as its branch and pull request progress.
+- **Tech debt** marks something acceptable today and worth improving later. It says what it is, its impact and how to measure the improvement.
+- An issue handed to an implementer agent follows the [card template](implementation-cards.md).
 - There are no triage labels. New ideas go to Backlog; issues ready to work on go to Todo.
 
 ## Branches and pull requests

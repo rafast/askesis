@@ -1,4 +1,5 @@
 # Local development database. It is reachable only from this machine and has no password.
+# A second clone sets COMPOSE_PROJECT_NAME and ASKESIS_DATABASE_PORT, so it never shares this data (ADR-0028).
 name: askesis
 
 services:
@@ -10,7 +11,7 @@ services:
       POSTGRES_USER: askesis
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - 127.0.0.1:5432:5432
+      - 127.0.0.1:${ASKESIS_DATABASE_PORT:-5432}:5432
     volumes:
       - postgres:/var/lib/postgresql
     healthcheck:

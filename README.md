@@ -33,7 +33,7 @@ Details in [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr/) a
 
 The engineering standards, from versioning to observability and agent evals, are in [docs/engineering-standards.md](docs/engineering-standards.md).
 
-Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGENTS.md), and the rules they must follow are checked by the build and CI ([ADR-0017](docs/adr/0017-agent-harness.md)).
+Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGENTS.md), and the rules they must follow are checked by the build and CI ([ADR-0017](docs/adr/0017-agent-harness.md)). One agent implements, another reviews, and the developer tests and releases ([ADR-0028](docs/adr/0028-implementer-reviewer-and-qa.md)).
 
 ## Getting started
 
