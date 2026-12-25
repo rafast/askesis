@@ -37,7 +37,7 @@ Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGEN
 
 ## Getting started
 
-Requires the .NET 10 SDK, Docker and the GitHub CLI.
+Requires the .NET 10 SDK, Docker, `jq` and the GitHub CLI.
 
 ```bash
 git clone https://github.com/rafast/askesis.git
@@ -62,6 +62,19 @@ Outside development, the host does not start without the connection string, the 
 | `Access:Disabled` | Turns the Access check off. Works only in development. |
 | `Garmin:ApiKey` | Key of the Garmin Personal API. Without it the ingestion is off. |
 | `Database:MigrateOnStartup` | Applies the pending migrations when the host starts. Default: off, on in development. In production, `migrate` does it in a separate run. |
+
+### Signing in locally
+
+Development uses Pocket ID at `http://localhost:1411`. `scripts/pocket-id.sh` starts it and configures the users, the iOS client and the API. `Access:Disabled` stays on, so the host still accepts a request without a token until you turn the check on:
+
+```bash
+scripts/pocket-id.sh
+Access__Disabled=false scripts/run-host.sh
+```
+
+`scripts/pocket-id.sh token` prints an access token for `tester`. `scripts/pocket-id.sh token other` does the same for the other user. `scripts/pocket-id.sh link` prints a one-time sign-in link. `scripts/pocket-id.sh stop` stops Pocket ID and keeps its data.
+
+`docker compose down --volumes` also deletes the health data in the local database.
 
 ### Your own Garmin data
 
@@ -110,7 +123,7 @@ askesis/
 ├── docs/               Architecture, engineering standards, ADRs and agent docs
 ├── scripts/            Helper scripts
 ├── .github/            CI workflows, release automation, templates, CONTRIBUTING
-├── compose.yml         Local development database
+├── compose.yml         Local PostgreSQL, and Pocket ID for development
 ├── AGENTS.md           Instructions for coding agents (CLAUDE.md points to it)
 └── GLOSSARY.md         Domain language
 ```
