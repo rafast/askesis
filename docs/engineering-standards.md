@@ -55,7 +55,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 | Architecture | Module boundaries of [ADR-0013](adr/0013-module-boundaries.md), schema ownership of [ADR-0014](adr/0014-data-model-and-persistence.md) and missing migrations | xUnit, NetArchTest | In place |
 | Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | In place, grows with the domain (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | In place, grows with each module (Phase 1) |
-| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, Swift client regenerated in CI and checked for drift ([ADR-0025](adr/0025-ios-app.md)) | Planned (Phase 1) |
+| Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, Swift client regenerated in CI and checked for drift ([ADR-0025](adr/0025-ios-app.md)) | In place |
 | End-to-end | Critical flows in the app: conversation, check-in, sign-in | XCUITest | Planned (Phase 1) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
 

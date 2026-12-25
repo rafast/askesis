@@ -60,11 +60,13 @@ test_app() {
     -project src/ios/Askesis.xcodeproj \
     -scheme Askesis \
     -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' \
-    -derivedDataPath src/ios/build
+    -derivedDataPath src/ios/build \
+    -onlyUsePackageVersionsFromResolvedFile
 }
 
 run "Xcode 27" require_xcode_27
 run "Formatting (fix with: xcrun swift-format format --in-place --recursive src/ios/Askesis src/ios/AskesisTests src/ios/AskesisUITests)" lint
+run "API client matches src/openapi.json" scripts/generate-swift-client.sh --check
 run "Build and tests" test_app
 
 printf '\nverify-ios: PASSED\n'

@@ -7,3 +7,4 @@
 - Views hold no rules, which live in types tested without the interface.
 - No health data, token or user ID in logs.
 - Do not edit the project file to add a Swift file.
+- `API/Generated` is never edited by hand.
