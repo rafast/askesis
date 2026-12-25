@@ -5,7 +5,7 @@ import Testing
 @Test func homeAreasAreTheFiveInOrder() {
   #expect(
     HomeArea.allCases.map(\.name) == [
-      "Conversation",
+      "ConversationX",
       "Training and recovery",
       "Goals",
       "Nutrition",
