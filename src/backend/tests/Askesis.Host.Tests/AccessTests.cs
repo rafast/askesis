@@ -194,6 +194,25 @@ public sealed class AccessTests : IDisposable
     }
 
     [Fact]
+    public async Task Development_refuses_a_request_without_a_token_when_Access_is_turned_on()
+    {
+        using var development = Host("Development", ("Access:Disabled", "false"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, token: null, development));
+    }
+
+    [Fact]
+    public async Task Development_accepts_a_valid_token_from_the_configured_loopback_issuer()
+    {
+        _pocketId.Address = LoopbackIssuer;
+        using var development = Host("Development", ("Access:Disabled", "false"));
+
+        Assert.Equal(
+            PastAccess,
+            await GetAsync(ProtectedPath, Token(issuer: LoopbackIssuer), development));
+    }
+
+    [Fact]
     public void Development_does_not_start_with_an_http_issuer_that_is_not_loopback()
     {
         using var development = Host(

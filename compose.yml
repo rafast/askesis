@@ -1,5 +1,7 @@
-# Local development database. It is reachable only from this machine and has no password.
+# Local development: PostgreSQL, and Pocket ID when its profile is on.
+# Both listen only on this machine. PostgreSQL has no password.
 # A second clone sets COMPOSE_PROJECT_NAME and ASKESIS_DATABASE_PORT, so it never shares this data (ADR-0028).
+# Port 1411 is fixed, because it is part of every token, so two clones cannot run Pocket ID at the same time.
 name: askesis
 
 services:
@@ -19,5 +21,25 @@ services:
       interval: 2s
       retries: 15
 
+  pocket-id:
+    profiles: [pocket-id]
+    image: pocketid/pocket-id:v3.4.0
+    environment:
+      APP_URL: http://localhost:1411
+      ENCRYPTION_KEY: local-development-only
+      STATIC_API_KEY: local-development-only
+      ENABLED_FEATURES: '["apis"]'
+      ANALYTICS_DISABLED: "true"
+      VERSION_CHECK_DISABLED: "true"
+    ports:
+      - 127.0.0.1:1411:1411
+    volumes:
+      - pocket-id:/app/data
+    healthcheck:
+      test: [CMD, /app/pocket-id, healthcheck]
+      interval: 2s
+      retries: 15
+
 volumes:
   postgres:
+  pocket-id:
