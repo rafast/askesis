@@ -334,7 +334,13 @@ public sealed class AccessTests : IDisposable
     [Fact]
     public async Task Get_me_returns_only_the_configured_time_zone()
     {
-        using var client = _production.CreateClient();
+        using var production = Host(
+            "Production",
+            ("Access:Issuer", Issuer),
+            ("Access:Audience", Audience),
+            ("Access:UserId", UserId),
+            ("User:TimeZone", "Europe/Lisbon"));
+        using var client = production.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/me");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token());
 
@@ -344,7 +350,7 @@ public sealed class AccessTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var document = JsonDocument.Parse(body);
         Assert.Equal(["timeZone"], document.RootElement.EnumerateObject().Select(property => property.Name));
-        Assert.Equal("America/Sao_Paulo", document.RootElement.GetProperty("timeZone").GetString());
+        Assert.Equal("Europe/Lisbon", document.RootElement.GetProperty("timeZone").GetString());
     }
 
     [Fact]
