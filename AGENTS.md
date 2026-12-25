@@ -7,6 +7,7 @@ Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's
 - **Domain terms:** [GLOSSARY.md](GLOSSARY.md). Use its terms in code, tests, issues and pull requests. A new term goes into the glossary first.
 - **Decisions:** the ADRs in [docs/adr/](docs/adr/) for the area you change. When your change contradicts an ADR, stop and raise it: decisions change through a new ADR.
 - **Quality bar:** [docs/engineering-standards.md](docs/engineering-standards.md).
+- **Backend code:** [src/backend/AGENTS.md](src/backend/AGENTS.md), before you change anything in `src/backend`.
 - **Issue tracker and domain docs for skills:** [docs/agents/](docs/agents/).
 
 ## Workflow
