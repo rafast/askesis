@@ -54,7 +54,14 @@ internal static class PocketIdAccess
             options.IncludeErrorDetails = false;
             options.TokenValidationParameters = new TokenValidationParameters
             {
-                ValidIssuer = issuer,
+                // ValidIssuer also accepts the issuer of the discovery document. Only Access:Issuer may enter.
+                IssuerValidator = (tokenIssuer, _, _) =>
+                    string.Equals(tokenIssuer, issuer, StringComparison.Ordinal)
+                        ? tokenIssuer
+                        : throw new SecurityTokenInvalidIssuerException("The token issuer is not Access:Issuer.")
+                        {
+                            InvalidIssuer = tokenIssuer,
+                        },
                 ValidAudience = audience,
                 ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
                 ValidTypes = ["at+jwt"],
@@ -68,10 +75,7 @@ internal static class PocketIdAccess
     private static Uri ParseIssuer(string issuer, IHostEnvironment environment)
     {
         if (!Uri.TryCreate(issuer, UriKind.Absolute, out var uri)
-            || uri.AbsolutePath != "/"
-            || issuer.EndsWith('/')
-            || uri.Query.Length > 0
-            || uri.Fragment.Length > 0
+            || !string.Equals(issuer, uri.GetLeftPart(UriPartial.Authority), StringComparison.Ordinal)
             || uri.UserInfo.Length > 0)
         {
             throw new InvalidOperationException(

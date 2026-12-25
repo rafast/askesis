@@ -28,7 +28,7 @@ public sealed class AccessTests : IDisposable
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     private readonly RSA _pocketIdKey = RSA.Create(2048);
-    private readonly FakePocketId _pocketId = new();
+    private readonly FakePocketId _pocketId = new(Issuer);
     private readonly WebApplicationFactory<Program> _production;
 
     public AccessTests()
@@ -62,6 +62,15 @@ public sealed class AccessTests : IDisposable
         Assert.Equal(
             HttpStatusCode.Unauthorized,
             await GetAsync(ProtectedPath, Token(issuer: "https://another-id.askesis.test")));
+
+    [Fact]
+    public async Task Token_is_rejected_when_the_discovery_document_announces_another_issuer()
+    {
+        const string otherIssuer = "https://another-id.askesis.test";
+        _pocketId.AnnouncedIssuer = otherIssuer;
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token(issuer: otherIssuer)));
+    }
 
     [Fact]
     public async Task Token_signed_by_another_key_is_rejected()
@@ -172,6 +181,7 @@ public sealed class AccessTests : IDisposable
     [Fact]
     public async Task Valid_token_from_the_loopback_issuer_is_accepted_in_development()
     {
+        _pocketId.Address = LoopbackIssuer;
         using var development = Host(
             "Development",
             ("Access:Disabled", "false"),
@@ -205,6 +215,9 @@ public sealed class AccessTests : IDisposable
     [InlineData("Production", LoopbackIssuer, Audience, "Access:Issuer")]
     [InlineData("Production", "https://id.askesis.test/realms", Audience, "Access:Issuer")]
     [InlineData("Production", "https://id.askesis.test/", Audience, "Access:Issuer")]
+    [InlineData("Production", " https://id.askesis.test", Audience, "Access:Issuer")]
+    [InlineData("Production", "https://id.askesis.test/.", Audience, "Access:Issuer")]
+    [InlineData("Production", "HTTPS://ID.askesis.test", Audience, "Access:Issuer")]
     public void Host_does_not_start_without_valid_Access_settings(
         string environment, string issuer, string audience, string expectedMessage)
     {
@@ -293,9 +306,13 @@ public sealed class AccessTests : IDisposable
         });
 
     /// <summary>Serves the discovery document and the public keys of Pocket ID.</summary>
-    private sealed class FakePocketId : HttpMessageHandler
+    private sealed class FakePocketId(string address) : HttpMessageHandler
     {
         private readonly List<string> _keys = [];
+
+        public string Address { get; set; } = address;
+
+        public string? AnnouncedIssuer { get; set; }
 
         public bool IsDown { get; set; }
 
@@ -320,18 +337,19 @@ public sealed class AccessTests : IDisposable
             }
 
             var uri = request.RequestUri;
-            if (uri is null)
+            if (uri is null
+                || !string.Equals(uri.GetLeftPart(UriPartial.Authority), Address, StringComparison.Ordinal))
             {
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             }
 
-            var issuer = uri.GetLeftPart(UriPartial.Authority);
             if (uri.AbsolutePath == "/.well-known/openid-configuration")
             {
+                var announced = AnnouncedIssuer ?? Address;
                 return Json(HttpStatusCode.OK, $$"""
                     {
-                      "issuer": "{{issuer}}",
-                      "jwks_uri": "{{issuer}}/.well-known/jwks.json"
+                      "issuer": "{{announced}}",
+                      "jwks_uri": "{{Address}}/.well-known/jwks.json"
                     }
                     """);
             }
