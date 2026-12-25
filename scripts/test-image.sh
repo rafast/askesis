@@ -86,11 +86,11 @@ done
 echo "==> A migration that cannot run fails, so the new version does not start"
 expect_failure "Failed to connect" --env "ConnectionStrings__Askesis=Host=127.0.0.1;Username=askesis" "$image" migrate
 
-echo "==> Production refuses to start without Cloudflare Access"
-expect_failure "Set Access:TeamDomain" --env "ConnectionStrings__Askesis=$connection" --env Access__Disabled=true "$image"
+echo "==> Production refuses to start without Pocket ID"
+expect_failure "Set Access:Issuer" --env "ConnectionStrings__Askesis=$connection" --env Access__Disabled=true "$image"
 
 echo "==> Production is healthy and rejects a request without a token"
-start_host --env Access__TeamDomain=askesis-tests.cloudflareaccess.com --env Access__Audience=askesis-tests
+start_host --env Access__Issuer=https://id.askesis.test --env Access__Audience=askesis-tests
 expect /api/checkins/2026-01-01 401
 
 echo "==> The host reads the migrated database"

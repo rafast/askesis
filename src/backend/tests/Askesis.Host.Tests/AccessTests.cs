@@ -14,12 +14,12 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Askesis.Host.Tests;
 
-/// <summary>The production host behind a fake Cloudflare Access: the tests sign the tokens and serve the keys.</summary>
+/// <summary>The production host behind a fake Pocket ID: the tests sign the tokens and serve the keys.</summary>
 public sealed class AccessTests : IDisposable
 {
-    private const string TeamDomain = "askesis-tests.cloudflareaccess.com";
-    private const string Audience = "askesis-tests-audience";
-    private const string TokenHeader = "Cf-Access-Jwt-Assertion";
+    private const string Issuer = "https://id.askesis.test";
+    private const string Audience = "https://api.askesis.test";
+    private const string LoopbackIssuer = "http://localhost:1411";
 
     // The endpoint answers 400 to an invalid day before it needs the database: past Access, but no further.
     private const string ProtectedPath = "/api/checkins/not-a-day";
@@ -27,19 +27,23 @@ public sealed class AccessTests : IDisposable
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private readonly RSA _cloudflareKey = RSA.Create(2048);
-    private readonly FakeCloudflare _cloudflare = new();
+    private readonly RSA _pocketIdKey = RSA.Create(2048);
+    private readonly FakePocketId _pocketId = new(Issuer);
     private readonly WebApplicationFactory<Program> _production;
 
     public AccessTests()
     {
-        _cloudflare.Publish("current", _cloudflareKey);
-        _production = Host("Production", ("Access:TeamDomain", TeamDomain), ("Access:Audience", Audience));
+        _pocketId.Publish("current", _pocketIdKey);
+        _production = Host("Production", ("Access:Issuer", Issuer), ("Access:Audience", Audience));
     }
 
     [Fact]
     public async Task Valid_token_is_accepted() =>
         Assert.Equal(PastAccess, await GetAsync(ProtectedPath, Token()));
+
+    [Fact]
+    public async Task Token_whose_audience_lists_the_API_and_the_issuer_is_accepted() =>
+        Assert.Equal(PastAccess, await GetAsync(ProtectedPath, Token(audiences: [Audience, Issuer])));
 
     [Fact]
     public async Task Request_without_a_token_is_rejected() =>
@@ -51,13 +55,22 @@ public sealed class AccessTests : IDisposable
 
     [Fact]
     public async Task Token_of_another_application_is_rejected() =>
-        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token(audience: "another-application")));
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token(audience: "https://another-api.askesis.test")));
 
     [Fact]
-    public async Task Token_of_another_team_is_rejected() =>
+    public async Task Token_of_another_issuer_is_rejected() =>
         Assert.Equal(
             HttpStatusCode.Unauthorized,
-            await GetAsync(ProtectedPath, Token(issuer: "https://another-team.cloudflareaccess.com")));
+            await GetAsync(ProtectedPath, Token(issuer: "https://another-id.askesis.test")));
+
+    [Fact]
+    public async Task Token_is_rejected_when_the_discovery_document_announces_another_issuer()
+    {
+        const string otherIssuer = "https://another-id.askesis.test";
+        _pocketId.AnnouncedIssuer = otherIssuer;
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token(issuer: otherIssuer)));
+    }
 
     [Fact]
     public async Task Token_signed_by_another_key_is_rejected()
@@ -70,7 +83,7 @@ public sealed class AccessTests : IDisposable
     [Fact]
     public async Task Unsigned_token_is_rejected()
     {
-        var header = Base64UrlEncoder.Encode("""{"alg":"none","typ":"JWT"}""");
+        var header = Base64UrlEncoder.Encode("""{"alg":"none","typ":"at+jwt"}""");
         var payload = Token().Split('.')[1];
 
         Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, $"{header}.{payload}."));
@@ -79,7 +92,7 @@ public sealed class AccessTests : IDisposable
     [Fact]
     public async Task Token_signed_with_the_public_key_as_a_secret_is_rejected()
     {
-        var secret = Encoding.UTF8.GetBytes(_cloudflareKey.ExportSubjectPublicKeyInfoPem());
+        var secret = Encoding.UTF8.GetBytes(_pocketIdKey.ExportSubjectPublicKeyInfoPem());
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(secret) { KeyId = "current" }, SecurityAlgorithms.HmacSha256);
 
@@ -87,12 +100,17 @@ public sealed class AccessTests : IDisposable
     }
 
     [Fact]
-    public async Task Token_in_the_Authorization_header_is_not_accepted()
+    public async Task Token_with_typ_JWT_is_rejected() =>
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token(tokenType: "JWT")));
+
+    [Fact]
+    public async Task Token_in_the_Cf_Access_Jwt_Assertion_header_is_not_accepted()
     {
         using var client = _production.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token());
+        using var request = new HttpRequestMessage(HttpMethod.Get, ProtectedPath);
+        request.Headers.Add("Cf-Access-Jwt-Assertion", Token());
 
-        using var response = await client.GetAsync(ProtectedPath, Cancellation);
+        using var response = await client.SendAsync(request, Cancellation);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -100,7 +118,7 @@ public sealed class AccessTests : IDisposable
     [Fact]
     public async Task Requests_are_rejected_while_the_keys_cannot_be_read()
     {
-        _cloudflare.IsDown = true;
+        _pocketId.IsDown = true;
 
         Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, Token()));
     }
@@ -110,7 +128,7 @@ public sealed class AccessTests : IDisposable
     {
         Assert.Equal(PastAccess, await GetAsync(ProtectedPath, Token()));
         using var newKey = RSA.Create(2048);
-        _cloudflare.Publish("rotated", newKey);
+        _pocketId.Publish("rotated", newKey);
         var token = Token(key: newKey, keyId: "rotated");
 
         // The unknown key triggers a refresh in the background, so the first requests may be rejected.
@@ -155,21 +173,56 @@ public sealed class AccessTests : IDisposable
     public async Task Turning_Access_off_outside_development_has_no_effect()
     {
         using var production = Host(
-            "Production", ("Access:Disabled", "true"), ("Access:TeamDomain", TeamDomain), ("Access:Audience", Audience));
+            "Production", ("Access:Disabled", "true"), ("Access:Issuer", Issuer), ("Access:Audience", Audience));
 
         Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ProtectedPath, token: null, production));
     }
 
+    [Fact]
+    public async Task Valid_token_from_the_loopback_issuer_is_accepted_in_development()
+    {
+        _pocketId.Address = LoopbackIssuer;
+        using var development = Host(
+            "Development",
+            ("Access:Disabled", "false"),
+            ("Access:Issuer", LoopbackIssuer),
+            ("Access:Audience", Audience));
+
+        Assert.Equal(
+            PastAccess,
+            await GetAsync(ProtectedPath, Token(issuer: LoopbackIssuer), development));
+    }
+
+    [Fact]
+    public void Development_does_not_start_with_an_http_issuer_that_is_not_loopback()
+    {
+        using var development = Host(
+            "Development",
+            ("Access:Disabled", "false"),
+            ("Access:Issuer", "http://id.example.com"),
+            ("Access:Audience", Audience));
+
+        var exception = Assert.Throws<InvalidOperationException>(() => development.CreateClient());
+
+        Assert.Contains("Access:Issuer", exception.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
-    [InlineData("Production", "", Audience, "Access:TeamDomain")]
-    [InlineData("Production", TeamDomain, "", "Access:Audience")]
-    [InlineData("Staging", "", "", "Access:TeamDomain")]
-    [InlineData("Production", $"https://{TeamDomain}", Audience, "only the host name")]
+    [InlineData("Production", "", Audience, "Access:Issuer")]
+    [InlineData("Production", Issuer, "", "Access:Audience")]
+    [InlineData("Staging", "", "", "Access:Issuer")]
+    [InlineData("Production", "http://id.example.com", Audience, "Access:Issuer")]
+    [InlineData("Production", LoopbackIssuer, Audience, "Access:Issuer")]
+    [InlineData("Production", "https://id.askesis.test/realms", Audience, "Access:Issuer")]
+    [InlineData("Production", "https://id.askesis.test/", Audience, "Access:Issuer")]
+    [InlineData("Production", " https://id.askesis.test", Audience, "Access:Issuer")]
+    [InlineData("Production", "https://id.askesis.test/.", Audience, "Access:Issuer")]
+    [InlineData("Production", "HTTPS://ID.askesis.test", Audience, "Access:Issuer")]
     public void Host_does_not_start_without_valid_Access_settings(
-        string environment, string teamDomain, string audience, string expectedMessage)
+        string environment, string issuer, string audience, string expectedMessage)
     {
         using var host = Host(
-            environment, ("Access:Disabled", "true"), ("Access:TeamDomain", teamDomain), ("Access:Audience", audience));
+            environment, ("Access:Disabled", "true"), ("Access:Issuer", issuer), ("Access:Audience", audience));
 
         var exception = Assert.Throws<InvalidOperationException>(() => host.CreateClient());
 
@@ -179,31 +232,46 @@ public sealed class AccessTests : IDisposable
     public void Dispose()
     {
         _production.Dispose();
-        _cloudflare.Dispose();
-        _cloudflareKey.Dispose();
+        _pocketId.Dispose();
+        _pocketIdKey.Dispose();
     }
 
     private string Token(
         RSA? key = null,
         string keyId = "current",
-        string issuer = $"https://{TeamDomain}",
+        string issuer = Issuer,
         string audience = Audience,
+        string[]? audiences = null,
         TimeSpan? expiresIn = null,
-        SigningCredentials? credentials = null)
+        SigningCredentials? credentials = null,
+        string tokenType = "at+jwt")
     {
         var expires = TimeProvider.System.GetUtcNow().UtcDateTime + (expiresIn ?? TimeSpan.FromMinutes(5));
-
-        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        var descriptor = new SecurityTokenDescriptor
         {
             Issuer = issuer,
-            Audience = audience,
             Expires = expires,
             NotBefore = expires.AddHours(-1),
             IssuedAt = expires.AddHours(-1),
+            TokenType = tokenType,
             Subject = new ClaimsIdentity([new Claim("email", "user@example.com"), new Claim("type", "app")]),
             SigningCredentials = credentials ?? new SigningCredentials(
-                new RsaSecurityKey(key ?? _cloudflareKey) { KeyId = keyId }, SecurityAlgorithms.RsaSha256),
-        });
+                new RsaSecurityKey(key ?? _pocketIdKey) { KeyId = keyId }, SecurityAlgorithms.RsaSha256),
+        };
+
+        if (audiences is null)
+        {
+            descriptor.Audience = audience;
+        }
+        else
+        {
+            foreach (var value in audiences)
+            {
+                descriptor.Audiences.Add(value);
+            }
+        }
+
+        return new JsonWebTokenHandler().CreateToken(descriptor);
     }
 
     private async Task<HttpStatusCode> GetAsync(
@@ -213,7 +281,7 @@ public sealed class AccessTests : IDisposable
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         if (token is not null)
         {
-            request.Headers.Add(TokenHeader, token);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
         using var response = await client.SendAsync(request, Cancellation);
@@ -234,13 +302,17 @@ public sealed class AccessTests : IDisposable
             }
 
             builder.ConfigureTestServices(services => services.ConfigureHttpClientDefaults(clients =>
-                clients.ConfigurePrimaryHttpMessageHandler(() => _cloudflare)));
+                clients.ConfigurePrimaryHttpMessageHandler(() => _pocketId)));
         });
 
-    /// <summary>Serves the public keys at the address Cloudflare uses.</summary>
-    private sealed class FakeCloudflare : HttpMessageHandler
+    /// <summary>Serves the discovery document and the public keys of Pocket ID.</summary>
+    private sealed class FakePocketId(string address) : HttpMessageHandler
     {
         private readonly List<string> _keys = [];
+
+        public string Address { get; set; } = address;
+
+        public string? AnnouncedIssuer { get; set; }
 
         public bool IsDown { get; set; }
 
@@ -261,14 +333,39 @@ public sealed class AccessTests : IDisposable
         {
             if (IsDown)
             {
-                throw new HttpRequestException("Cloudflare is unreachable.");
+                throw new HttpRequestException("Pocket ID is unreachable.");
             }
 
-            var found = request.RequestUri?.ToString() == $"https://{TeamDomain}/cdn-cgi/access/certs";
-            return Task.FromResult(new HttpResponseMessage(found ? HttpStatusCode.OK : HttpStatusCode.NotFound)
+            var uri = request.RequestUri;
+            if (uri is null
+                || !string.Equals(uri.GetLeftPart(UriPartial.Authority), Address, StringComparison.Ordinal))
             {
-                Content = new StringContent($$"""{ "keys": [{{string.Join(",", _keys)}}], "public_certs": [] }"""),
-            });
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            }
+
+            if (uri.AbsolutePath == "/.well-known/openid-configuration")
+            {
+                var announced = AnnouncedIssuer ?? Address;
+                return Json(HttpStatusCode.OK, $$"""
+                    {
+                      "issuer": "{{announced}}",
+                      "jwks_uri": "{{Address}}/.well-known/jwks.json"
+                    }
+                    """);
+            }
+
+            if (uri.AbsolutePath == "/.well-known/jwks.json")
+            {
+                return Json(HttpStatusCode.OK, $$"""{ "keys": [{{string.Join(",", _keys)}}] }""");
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
         }
+
+        private static Task<HttpResponseMessage> Json(HttpStatusCode status, string body) =>
+            Task.FromResult(new HttpResponseMessage(status)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            });
     }
 }
