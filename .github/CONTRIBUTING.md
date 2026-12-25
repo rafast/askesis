@@ -65,7 +65,7 @@ A `!` after the type/scope (`feat(api)!: ...`) or a `BREAKING CHANGE:` footer tr
 | `ingestion` | Wearable data ingestion |
 | `domain` | Domain model |
 | `db` | Database and migrations |
-| `web` | React frontend |
+| `ios` | The iOS app |
 | `infra` | Kubernetes, Docker |
 | `ci` | GitHub Actions |
 | `docs` | Documentation |
@@ -84,7 +84,7 @@ The scope is optional when a change spans several areas. The allowed types and s
 
 Askesis is an application, not a library. Its public API is:
 
-- the HTTP API contract used by the frontend and other clients;
+- the HTTP API contract used by the iOS app and other clients;
 - the database schema and its migrations;
 - the configuration and environment variables needed to run it;
 - data export and import formats.
@@ -104,7 +104,7 @@ Askesis is an application, not a library. Its public API is:
 
 ### One version for the whole repository
 
-- The API, the Daimon agent and the frontend share one version.
+- The API, the Daimon agent and the iOS app share one version.
 - Container images are tagged with the version and the commit SHA, for example `askesis-api:0.4.1` and `askesis-api:sha-1a2b3c4`.
 - If components start releasing independently, switch release-please to one version per package.
 
@@ -116,7 +116,7 @@ Askesis is an application, not a library. Its public API is:
 
 ## Local setup
 
-Requires the .NET 10 SDK, Docker and the [GitHub CLI](https://cli.github.com) (`gh auth login`). Run `scripts/verify.sh` before you push: it is the same script CI runs, and `--fast` skips what needs Docker. There are no Git hooks to install: the rules are enforced in CI.
+Requires the .NET 10 SDK, Docker, Xcode 27 and the [GitHub CLI](https://cli.github.com) (`gh auth login`). Run `scripts/verify.sh` before you push: it is the same script CI runs, and `--fast` skips what needs Docker. Run `scripts/verify-ios.sh` when `src/ios` changes. There are no Git hooks to install: the rules are enforced in CI.
 
 ## A second clone for an implementer agent
 

@@ -37,7 +37,7 @@ Askesis is built with coding agents. Their instructions live in [AGENTS.md](AGEN
 
 ## Getting started
 
-Requires the .NET 10 SDK, Docker, `jq` and the GitHub CLI.
+Requires the .NET 10 SDK, Docker, `jq`, Xcode 27 and the GitHub CLI.
 
 ```bash
 git clone https://github.com/rafast/askesis.git
@@ -48,6 +48,8 @@ dotnet run --project src/backend/Askesis.Host
 ```
 
 `scripts/verify.sh` builds the solution and runs every check CI runs. `docker compose` starts a local PostgreSQL, and the host creates the tables when it starts in development. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
+
+To run the app, open `src/ios/Askesis.xcodeproj` in Xcode, choose the iPhone 18 Pro simulator and press Run. `scripts/verify-ios.sh` checks the formatting, builds the app and runs its tests.
 
 ### Settings
 
@@ -116,7 +118,7 @@ Branch names, commit messages, versioning and pull request rules are in [CONTRIB
 askesis/
 ├── src/
 │   ├── backend/        .NET solution (API, Daimon agent, ingestion)
-│   └── frontend/       Empty, to be replaced by ios/, the SwiftUI app
+│   └── ios/            SwiftUI app
 ├── tests/              Cross-cutting and end-to-end tests
 ├── infra/
 │   ├── k8s/            Kubernetes manifests (Kustomize)
