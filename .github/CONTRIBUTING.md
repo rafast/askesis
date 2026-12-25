@@ -9,7 +9,7 @@ These rules keep the history readable, releases automatic and `main` always depl
 1. Pick or create a Linear issue describing the change.
 2. In Linear, use **Copy git branch name** (Cmd/Ctrl+Shift+.) and create a short-lived branch from `main`: `git switch -c ask-12-daily-check-in`.
 3. Open the pull request with `gh pr create` (add `--draft` to open it early). Its title follows Conventional Commits.
-4. CI must pass: `verify`, `gitleaks`, CodeQL and the PR title check.
+4. CI must pass: `verify`, `ios`, `gitleaks`, CodeQL and the PR title check.
 5. **Squash and merge.** The PR title becomes the commit message on `main`.
 6. Delete the branch.
 

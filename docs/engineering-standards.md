@@ -14,7 +14,7 @@ Each practice is marked **In place**, **Pending setup** (decided, waiting on a m
 | --- | --- | --- | --- |
 | 1. Planning and decisions | Issue per change, ADRs, architecture document | Linear's GitHub integration, PR template | In place |
 | 2. Version control | GitHub Flow, Conventional Commits, SemVer | PR title check, release-please | In place |
-| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET and the iOS app, except CI |
+| 3. Code quality | Strict compiler and analyzers, shared formatting | Build fails on warnings | In place for .NET and the iOS app |
 | 4. Testing | Test pyramid with fakes at the ports | CI runs `scripts/verify.sh` | Partly in place, Planned (Phase 1–2) |
 | 5. Security | Secrets scanning, SAST, dependency and image scanning, SBOM, signing | CI gates, Dependabot | Partly in place, Planned (Phase 0–2) |
 | 6. Delivery | Each release deployed by GitOps, from a signed image | Argo CD, cosign | Partly in place, Planned (Phase 0) |
@@ -43,7 +43,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 ## 3. Code quality
 
 - **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. APIs that break a convention, such as `DateTime.UtcNow`, are banned in [BannedSymbols.txt](../src/backend/BannedSymbols.txt) and fail the build. *In place.*
-- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`. The checks are in place. CI is still planned.
+- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`. CI runs `scripts/verify-ios.sh`. *In place.*
 - **Formatting:** `.editorconfig` shared by every editor. *In place.*
 - **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
 - **Dependencies:** few, deliberate, and updated weekly by Dependabot. *In place.*
@@ -71,7 +71,7 @@ The application handles personal health data, so security is designed in, not ad
 - **Access:** every endpoint requires a valid Pocket ID access token of the configured user by default, except the health check used by the Kubernetes probes ([ADR-0026](adr/0026-sign-in-with-pocket-id.md)). Outside development the host refuses to start without the issuer, the audience and the user ID. *In place.*
 - **Least privilege in CI:** every workflow declares the minimum `permissions`. *In place.*
 - **Supply chain:** Dependabot, third-party actions pinned by commit SHA and a build that fails on NuGet packages with known vulnerabilities (*In place*). Every image is scanned by Trivy, which also lists its content (SBOM), and signed with cosign; a high or critical vulnerability that has a fix fails the build (*In place*). The signature is verified before deploy. *Planned (Phase 0).*
-- **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions; Swift joins with the iOS app. *In place.* It is free for public repositories and reports in the pull request without another service.
+- **Static analysis:** CodeQL on every pull request and weekly, for C# and GitHub Actions. Swift waits until CodeQL supports Swift 6.4; it currently supports Swift up to 6.3, and Xcode 27.3 brings 6.4. *In place* for C# and GitHub Actions. It is free for public repositories and reports in the pull request without another service.
 - **Dynamic analysis:** OWASP ZAP against staging, once it exists. *Planned (Phase 2).*
 - **Privacy (LGPD and GDPR):** data minimization, encryption in transit, disk encryption and backups outside the house before a second user ([ADR-0021](adr/0021-production-platform.md), [ADR-0022](adr/0022-local-backups.md)), explicit consent, export and deletion of personal data, no health data in logs. *Planned (Phase 1).*
 
