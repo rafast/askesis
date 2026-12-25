@@ -43,7 +43,7 @@ public sealed class HealthDataDatabase : IAsyncLifetime
     {
         var connection = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString())
         {
-            Database = $"test_{Guid.NewGuid():N}",
+            Database = $"test_{Guid.CreateVersion7():N}",
         };
         var module = new TestModule(connection.ConnectionString);
         await module.UseAsync<HealthDataDbContext>(context =>

@@ -57,8 +57,7 @@ public class PersistenceTests
 
         Assert.True(offenders.Length == 0, $"""
             {string.Join(", ", offenders)} changed without a migration.
-            To fix it, run this from src/backend, then make the generated migration class internal:
-              dotnet ef migrations add <Name> --project Modules/Askesis.{module.Name} --startup-project Askesis.Host --context <DbContext> --output-dir Persistence/Migrations
+            To fix it, run: scripts/add-migration.sh {module.Name} <Name>
             """);
     }
 

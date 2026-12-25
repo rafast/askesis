@@ -191,7 +191,7 @@ public sealed class AccessTests : IDisposable
         TimeSpan? expiresIn = null,
         SigningCredentials? credentials = null)
     {
-        var expires = DateTime.UtcNow + (expiresIn ?? TimeSpan.FromMinutes(5));
+        var expires = TimeProvider.System.GetUtcNow().UtcDateTime + (expiresIn ?? TimeSpan.FromMinutes(5));
 
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {

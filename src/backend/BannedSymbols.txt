@@ -1,0 +1,6 @@
+P:System.DateTime.Now;Use the injected TimeProvider, so tests control the clock (ADR-0013)
+P:System.DateTime.UtcNow;Use the injected TimeProvider, so tests control the clock (ADR-0013)
+P:System.DateTime.Today;Use the injected TimeProvider, so tests control the clock (ADR-0013)
+P:System.DateTimeOffset.Now;Use the injected TimeProvider, so tests control the clock (ADR-0013)
+P:System.DateTimeOffset.UtcNow;Use the injected TimeProvider, so tests control the clock (ADR-0013)
+M:System.Guid.NewGuid;Use Guid.CreateVersion7(), whose values keep the indexes in order (ADR-0014)
