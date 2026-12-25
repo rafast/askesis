@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/rafast/askesis/compare/v0.3.0...v0.4.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** allow only the configured user ([#28](https://github.com/rafast/askesis/issues/28))
+
+### Features
+
+* **api:** allow only the configured user ([#28](https://github.com/rafast/askesis/issues/28)) ([d7acc30](https://github.com/rafast/askesis/commit/d7acc30aabfdc4a159f4a980bc302dd12c303e8e))
+
 ## [0.3.0](https://github.com/rafast/askesis/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
