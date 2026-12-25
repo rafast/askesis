@@ -1,6 +1,6 @@
 # ADR-0026: Sign in with Pocket ID
 
-- **Status:** Accepted
+- **Status:** Accepted, changed by [ADR-0029](0029-sign-in-without-an-administrator.md) (administrator account and code by email)
 - **Date:** 2026-12-24
 
 This ADR replaces Cloudflare Access in [ADR-0015](0015-api-contract-and-access.md) and refines [ADR-0005](0005-tunnel-and-tailscale.md). The private MCP server and the rule that only development can turn the validation off stay as decided in ADR-0015.
