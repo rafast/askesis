@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/rafast/askesis/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** validate Pocket ID tokens instead of Cloudflare Access ([#25](https://github.com/rafast/askesis/issues/25))
+
+### Features
+
+* **api:** validate Pocket ID tokens instead of Cloudflare Access ([#25](https://github.com/rafast/askesis/issues/25)) ([95f6981](https://github.com/rafast/askesis/commit/95f6981b17442de148bf0c184ae3a1c97301425c))
+
 ## [0.2.0](https://github.com/rafast/askesis/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
