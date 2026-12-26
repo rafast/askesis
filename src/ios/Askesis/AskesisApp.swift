@@ -18,7 +18,7 @@ struct AskesisApp: App {
         case .restoring:
           Color.clear
         case .signedIn:
-          HomeView(session: session)
+          SignedInView(session: session)
         case .signedOut, .signingIn:
           SignInView(session: session)
         }

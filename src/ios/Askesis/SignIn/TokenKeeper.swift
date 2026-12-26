@@ -47,11 +47,23 @@ actor TokenKeeper {
     clearRenewal()
   }
 
-  func accessToken() async throws -> String {
+  func userName() -> String? {
+    tokens?.userName
+  }
+
+  /// Returns a usable access token. When `refused` is the current token, the
+  /// keeper renews even if time remains. A newer token is returned as it is.
+  func accessToken(refused: String? = nil) async throws -> String {
     guard let current = tokens else {
       throw Failure.signedOut
     }
-    if current.expiresAt.timeIntervalSince(now()) > 30 {
+    if let refused, current.accessToken != refused {
+      return current.accessToken
+    }
+    let mustRenew =
+      current.expiresAt.timeIntervalSince(now()) <= 30
+      || refused == current.accessToken
+    if !mustRenew {
       return current.accessToken
     }
     if let renewal {
