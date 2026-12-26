@@ -226,15 +226,19 @@ func answersThatAreNotInvalidGrantKeepTheTokens(keepCase: KeepCase) async {
 }
 
 @Test func lateSuccessAfterSignOutAndSignInLeavesTheNewSession() async throws {
-  try await lateAnswerLeavesTheNewSession(
-    answer: (renewedJSON, http(200))
-  )
+  try await lateAnswerLeavesTheNewSession {
+    (renewedJSON, http(200))
+  }
 }
 
 @Test func lateRefusalAfterSignOutAndSignInLeavesTheNewSession() async throws {
-  try await lateAnswerLeavesTheNewSession(
-    answer: (Data(#"{"error":"invalid_grant"}"#.utf8), http(400))
-  )
+  try await lateAnswerLeavesTheNewSession {
+    (Data(#"{"error":"invalid_grant"}"#.utf8), http(400))
+  }
+}
+
+@Test func lateConnectionFailureAfterSignOutAndSignInLeavesTheNewSession() async throws {
+  try await lateAnswerLeavesTheNewSession { throw URLError(.networkConnectionLost) }
 }
 
 @Test func lateRenewalLeavesANewerInFlightRenewalAlone() async throws {
@@ -316,7 +320,7 @@ func answersThatAreNotInvalidGrantKeepTheTokens(keepCase: KeepCase) async {
 }
 
 private func lateAnswerLeavesTheNewSession(
-  answer: (Data, URLResponse)
+  answer: @escaping @Sendable () throws -> (Data, URLResponse)
 ) async throws {
   let store = MemoryTokenStore()
   store.save(tokens(secondsLeft: 0))
@@ -326,7 +330,7 @@ private func lateAnswerLeavesTheNewSession(
     send: { _ in
       await hold.enterAndWait()
       try Task.checkCancellation()
-      return answer
+      return try answer()
     }
   )
   #expect(await keeper.restore())
@@ -336,7 +340,9 @@ private func lateAnswerLeavesTheNewSession(
   await keeper.signOut()
   await keeper.keep(nextSessionTokens)
   hold.release()
-  _ = await first.result
+  await #expect(throws: TokenKeeper.Failure.signedOut) {
+    try await first.value
+  }
 
   #expect(store.load() == nextSessionTokens)
   #expect(try await keeper.accessToken() == "kept-access")
