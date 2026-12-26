@@ -59,6 +59,33 @@ import Testing
       == (kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String))
 }
 
+@Test func saveCorrectsTheAccessibilityOfAnItemThatExists() {
+  let service = UUID().uuidString
+  let account = "http://issuer.test"
+  let store = KeychainTokenStore(service: service, account: account)
+  defer { store.delete() }
+  let item: [String: Any] = [
+    kSecClass as String: kSecClassGenericPassword,
+    kSecAttrService as String: service,
+    kSecAttrAccount as String: account,
+  ]
+  let old = item.merging([
+    kSecValueData as String: Data(),
+    kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+  ]) { $1 }
+  #expect(SecItemAdd(old as CFDictionary, nil) == errSecSuccess)
+
+  store.save(sampleTokens())
+
+  let query = item.merging([kSecReturnAttributes as String: true]) { $1 }
+  var result: CFTypeRef?
+  #expect(SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess)
+  let attributes = result as? [String: Any]
+  #expect(
+    attributes?[kSecAttrAccessible as String] as? String
+      == (kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String))
+}
+
 private func makeStore() -> KeychainTokenStore {
   KeychainTokenStore(service: UUID().uuidString, account: "http://issuer.test")
 }
