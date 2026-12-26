@@ -108,7 +108,7 @@ final class FakePocketID: @unchecked Sendable {
           status: "200 OK",
           headers: ["Content-Type": "application/json"],
           body: Data(
-            #"{"access_token":"access","refresh_token":"refresh","id_token":"id","token_type":"Bearer"}"#
+            #"{"access_token":"access","refresh_token":"refresh","id_token":"id","token_type":"Bearer","expires_in":3600}"#
               .utf8)
         )
       }
