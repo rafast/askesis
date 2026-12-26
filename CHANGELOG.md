@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/rafast/askesis/compare/v0.5.0...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* **ios:** keep the user signed in ([#38](https://github.com/rafast/askesis/issues/38)) ([8f5c3dd](https://github.com/rafast/askesis/commit/8f5c3dd5ef4a8362cbc5b91201d3472b3d9a7872))
+* **ios:** renew the access token ([#42](https://github.com/rafast/askesis/issues/42)) ([243fa21](https://github.com/rafast/askesis/commit/243fa21455b124dc3850a0e6ca1388c03245af94))
+* **ios:** show who is signed in and why access fails ([#43](https://github.com/rafast/askesis/issues/43)) ([1a32ad6](https://github.com/rafast/askesis/commit/1a32ad635de79373a4d7268d6856ebcb15255306))
+
 ## [0.5.0](https://github.com/rafast/askesis/compare/v0.4.0...v0.5.0) (2026-12-26)
 
 
