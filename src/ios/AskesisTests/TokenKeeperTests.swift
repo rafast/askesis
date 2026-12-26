@@ -348,6 +348,74 @@ private func lateAnswerLeavesTheNewSession(
   #expect(try await keeper.accessToken() == "kept-access")
 }
 
+@Test func refusedTokenWithAnHourLeftIsRenewed() async throws {
+  let store = MemoryTokenStore()
+  store.save(tokens(secondsLeft: 3600))
+  let requests = Mutex(0)
+  let keeper = makeKeeper(
+    store: store,
+    send: { _ in
+      requests.withLock { $0 += 1 }
+      return (renewedJSON, http(200))
+    }
+  )
+  #expect(await keeper.restore())
+
+  let token = try await keeper.accessToken(refused: "access")
+
+  #expect(token == "new-access")
+  #expect(requests.withLock { $0 } == 1)
+  #expect(store.load() == renewedTokens)
+}
+
+@Test func aNewerTokenIsReturnedWithoutARequestWhenTheOldOneWasRefused() async throws {
+  let store = MemoryTokenStore()
+  store.save(renewedTokens)
+  let keeper = makeKeeper(
+    store: store,
+    send: { _ in
+      Issue.record("renewal must not run when the current token is already newer")
+      throw URLError(.badURL)
+    }
+  )
+  #expect(await keeper.restore())
+
+  let token = try await keeper.accessToken(refused: "access")
+
+  #expect(token == "new-access")
+  #expect(store.load() == renewedTokens)
+}
+
+@Test func twoRefusalsOfTheSameOldTokenShareOneRenewal() async throws {
+  let store = MemoryTokenStore()
+  store.save(tokens(secondsLeft: 3600))
+  let hold = Hold()
+  let requests = Mutex(0)
+  let keeper = makeKeeper(
+    store: store,
+    send: { _ in
+      requests.withLock { $0 += 1 }
+      await hold.enterAndWait()
+      try Task.checkCancellation()
+      return (renewedJSON, http(200))
+    }
+  )
+  #expect(await keeper.restore())
+
+  let first = Task { try await keeper.accessToken(refused: "access") }
+  let second = Task { try await keeper.accessToken(refused: "access") }
+  await hold.waitUntilEntered(1)
+  for _ in 0..<200 {
+    await Task.yield()
+  }
+  #expect(requests.withLock { $0 } == 1)
+  hold.release()
+
+  #expect(try await first.value == "new-access")
+  #expect(try await second.value == "new-access")
+  #expect(requests.withLock { $0 } == 1)
+}
+
 private func makeKeeper(
   store: MemoryTokenStore = MemoryTokenStore(),
   send: @escaping UserSession.Send = { _ in

@@ -96,15 +96,31 @@ final class UserSession {
     state = .signedOut(nil)
   }
 
-  func accessToken() async throws -> String {
+  func accessToken(refused: String? = nil) async throws -> String {
     do {
-      return try await keeper.accessToken()
+      return try await keeper.accessToken(refused: refused)
     } catch TokenKeeper.Failure.refused {
       if case .signedIn = state {
         state = .signedOut(.expired)
       }
       throw TokenKeeper.Failure.refused
     }
+  }
+
+  func userName() async -> String? {
+    await keeper.userName()
+  }
+
+  /// The API client of this session. Every call carries the access token.
+  var client: Client {
+    Client(
+      server: server.api,
+      middlewares: [
+        BearerToken { refused in
+          try await self.accessToken(refused: refused)
+        }
+      ]
+    )
   }
 
   /// Writes nothing to disk: the session uses the ephemeral configuration.

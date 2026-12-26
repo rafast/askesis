@@ -20,7 +20,8 @@ struct Server: Equatable, Sendable {
       audience: "https://api.askesis.test"
     )
 
-    /// The interface test replaces the issuer with `ASKESIS_ISSUER`.
+    /// The interface test replaces the issuer with `ASKESIS_ISSUER` and the
+    /// API with `ASKESIS_API`.
     static var current: Server {
       var server = local
       if let raw = ProcessInfo.processInfo.environment["ASKESIS_ISSUER"],
@@ -28,6 +29,12 @@ struct Server: Equatable, Sendable {
         !raw.isEmpty
       {
         server.issuer = issuer
+      }
+      if let raw = ProcessInfo.processInfo.environment["ASKESIS_API"],
+        let api = URL(string: raw),
+        !raw.isEmpty
+      {
+        server.api = api
       }
       return server
     }

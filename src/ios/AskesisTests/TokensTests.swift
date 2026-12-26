@@ -27,3 +27,57 @@ import Testing
 
   #expect(Tokens(json: data, receivedAt: Date(timeIntervalSince1970: 0)) == nil)
 }
+
+@Test func givenNameIsTheUserName() {
+  #expect(tokens(idToken: idToken(#"{"given_name":"Test"}"#)).userName == "Test")
+}
+
+@Test func nameIsUsedWhenGivenNameIsMissing() {
+  #expect(tokens(idToken: idToken(#"{"name":"Test"}"#)).userName == "Test")
+}
+
+@Test func nameIsUsedWhenGivenNameIsEmpty() {
+  #expect(
+    tokens(idToken: idToken(#"{"given_name":"","name":"Test"}"#)).userName == "Test")
+}
+
+@Test func base64URLPayloadWithHyphenAndUnderscoreIsRead() {
+  let payload = #"{"given_name":">>>???"}"#
+  let encoded = base64URL(payload)
+  #expect(encoded.contains("-"))
+  #expect(encoded.contains("_"))
+  #expect(tokens(idToken: "header.\(encoded).sig").userName == ">>>???")
+}
+
+@Test(
+  arguments: [
+    "id",
+    "header.@@@.sig",
+    "header.\(base64URL("not-json")).sig",
+    "header.\(base64URL(#"{"sub":"1"}"#)).sig",
+    "header.\(base64URL(#"{"given_name":"","name":""}"#)).sig",
+  ]
+)
+func unreadableIDTokensGiveNoName(idToken: String) {
+  #expect(tokens(idToken: idToken).userName == nil)
+}
+
+private func tokens(idToken: String) -> Tokens {
+  Tokens(
+    accessToken: "access",
+    refreshToken: "refresh",
+    idToken: idToken,
+    expiresAt: Date(timeIntervalSince1970: 1_800_003_600)
+  )
+}
+
+private func idToken(_ payload: String) -> String {
+  "header.\(base64URL(payload)).sig"
+}
+
+private func base64URL(_ payload: String) -> String {
+  Data(payload.utf8).base64EncodedString()
+    .replacingOccurrences(of: "+", with: "-")
+    .replacingOccurrences(of: "/", with: "_")
+    .replacingOccurrences(of: "=", with: "")
+}

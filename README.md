@@ -49,7 +49,7 @@ dotnet run --project src/backend/Askesis.Host
 
 `scripts/verify.sh` builds the solution and runs every check CI runs. `docker compose` starts a local PostgreSQL, and the host creates the tables when it starts in development. The host listens on `http://localhost:5080`, with its health at `/health` and, in development, the OpenAPI document at `/openapi/v1.json`.
 
-To run the app, start Pocket ID with `scripts/pocket-id.sh`, open `src/ios/Askesis.xcodeproj` in Xcode, choose the iPhone 18 Pro simulator and press Run. Signing in needs Pocket ID. `scripts/pocket-id.sh link` gives the code of the test user: it is the last part of the link, after the last `/`. `scripts/verify-ios.sh` checks the formatting, builds the app and runs its tests.
+To run the app, start Pocket ID with `scripts/pocket-id.sh` and the API with `scripts/run-host.sh`, open `src/ios/Askesis.xcodeproj` in Xcode, choose the iPhone 18 Pro simulator and press Run. Signing in needs Pocket ID, and the home screen needs the API. `scripts/pocket-id.sh link` gives the code of the test user: it is the last part of the link, after the last `/`. `scripts/verify-ios.sh` checks the formatting, builds the app and runs its tests.
 
 ### Settings
 
