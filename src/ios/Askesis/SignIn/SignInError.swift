@@ -3,6 +3,7 @@
 enum SignInError: Error, Equatable, Sendable {
   case unreachable
   case rejected
+  case expired
 
   var message: String {
     switch self {
@@ -10,6 +11,8 @@ enum SignInError: Error, Equatable, Sendable {
       "Could not reach the sign-in server. Check your connection and try again."
     case .rejected:
       "Sign-in failed. Try again."
+    case .expired:
+      "Your session ended. Sign in again."
     }
   }
 }

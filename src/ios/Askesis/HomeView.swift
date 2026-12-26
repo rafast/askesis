@@ -16,7 +16,7 @@ struct HomeView: View {
       .navigationTitle("Askesis")
       .toolbar {
         Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right") {
-          session.signOut()
+          Task { await session.signOut() }
         }
       }
     }

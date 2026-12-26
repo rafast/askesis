@@ -63,40 +63,17 @@ struct SignInRequest: Equatable, Sendable {
   }
 
   func tokenRequest(code: String) -> URLRequest {
-    var request = URLRequest(url: tokenURL)
-    request.httpMethod = "POST"
-    request.setValue(
-      "application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-    let fields = [
+    server.tokenRequest([
       ("grant_type", "authorization_code"),
       ("client_id", Self.clientID),
       ("redirect_uri", Self.redirectURI),
       ("code", code),
       ("code_verifier", codeVerifier),
-    ]
-    let body = fields.map { "\($0.0)=\(Self.formEncode($0.1))" }.joined(separator: "&")
-    request.httpBody = Data(body.utf8)
-    return request
-  }
-
-  private var tokenURL: URL {
-    var components = URLComponents()
-    components.scheme = server.issuer.scheme
-    components.host = server.issuer.host
-    components.port = server.issuer.port
-    components.path = "/api/oidc/token"
-    return components.url!
+    ])
   }
 
   static func challenge(for verifier: String) -> String {
     Data(SHA256.hash(data: Data(verifier.utf8))).base64URLEncodedString()
-  }
-
-  /// Encodes a form value. `+` becomes `%2B`, because a raw `+` is a space.
-  static func formEncode(_ value: String) -> String {
-    var allowed = CharacterSet.alphanumerics
-    allowed.insert(charactersIn: "-._~")
-    return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
   }
 
   static func randomToken() -> String {
