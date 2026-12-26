@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
       - id: compare
         run: |
+          exit 1
           status=0
           git diff --quiet HEAD^1 HEAD -- \
             src/ios \
