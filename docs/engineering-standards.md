@@ -56,7 +56,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 | Unit | Domain rules, parsing, readiness engine | xUnit, fakes at the ports | In place, grows with the domain (Phase 1) |
 | Integration | API with a real PostgreSQL | xUnit, Testcontainers | In place, grows with each module (Phase 1) |
 | Contract | HTTP API matches its OpenAPI description | Generated OpenAPI, Swift client regenerated in CI and checked for drift ([ADR-0025](adr/0025-ios-app.md)) | In place |
-| End-to-end | Critical flows in the app: conversation, check-in, sign-in | XCUITest | Planned (Phase 1) |
+| End-to-end | Critical flows in the app: conversation, check-in, sign-in | XCUITest | Sign-in in place. Conversation and check-in Planned (Phase 1) |
 | Agent evals | Quality and safety of the Daimon's answers | See level 9 | Planned (Phase 1) |
 
 - External systems (Garmin, the LLM provider, the clock) sit behind interfaces and are replaced by **fakes** in tests, so tests are fast and deterministic.
