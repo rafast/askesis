@@ -172,16 +172,14 @@ private struct HTTPRequest {
   var path: String
   var query: [String: String]
 
+  /// Reads the method, the path and the query from the first request line.
   static func parse(_ data: Data) -> HTTPRequest? {
     guard let text = String(data: data, encoding: .utf8),
-      let headerEnd = text.range(of: "\r\n\r\n")
+      let lineEnd = text.range(of: "\r\n")
     else {
       return nil
     }
-    let header = String(text[..<headerEnd.lowerBound])
-    let lines = header.split(separator: "\r\n", omittingEmptySubsequences: false)
-    guard let requestLine = lines.first else { return nil }
-    let parts = requestLine.split(separator: " ")
+    let parts = text[..<lineEnd.lowerBound].split(separator: " ")
     guard parts.count >= 2 else { return nil }
     let method = String(parts[0])
     let target = String(parts[1])
@@ -195,21 +193,6 @@ private struct HTTPRequest {
       if let value = item.value {
         query[item.name] = value
       }
-    }
-
-    var contentLength = 0
-    for line in lines.dropFirst() {
-      let pieces = line.split(separator: ":", maxSplits: 1)
-      if pieces.count == 2,
-        pieces[0].trimmingCharacters(in: .whitespaces).lowercased() == "content-length"
-      {
-        contentLength = Int(pieces[1].trimmingCharacters(in: .whitespaces)) ?? 0
-      }
-    }
-    let bodyStart = text.distance(from: text.startIndex, to: headerEnd.upperBound)
-    let bodyCount = data.count - bodyStart
-    if bodyCount < contentLength {
-      return nil
     }
     return HTTPRequest(method: method, path: path, query: query)
   }

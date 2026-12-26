@@ -1,6 +1,5 @@
 import AuthenticationServices
 import Foundation
-import UIKit
 
 /// Sign-in state of the app. Tokens stay in memory.
 @MainActor
@@ -18,22 +17,17 @@ final class UserSession {
   private(set) var state: State = .signedOut(nil)
 
   private let server: Server
-  private let openSheet: OpenSheet
   private let send: Send
-  private let sheet = SignInSheet()
 
   init(
     server: Server = .current,
-    openSheet: OpenSheet? = nil,
     send: Send? = nil
   ) {
     self.server = server
-    let sheet = self.sheet
-    self.openSheet = openSheet ?? { url in try await sheet.open(url) }
     self.send = send ?? Self.sendWithEphemeralSession
   }
 
-  func signIn() async {
+  func signIn(openSheet: OpenSheet) async {
     if case .signingIn = state {
       return
     }
@@ -78,52 +72,6 @@ final class UserSession {
   }
 
   nonisolated static func isCanceledLogin(_ error: Error) -> Bool {
-    if let error = error as? ASWebAuthenticationSessionError {
-      return error.code == .canceledLogin
-    }
-    let nsError = error as NSError
-    return nsError.domain == ASWebAuthenticationSessionErrorDomain
-      && nsError.code == ASWebAuthenticationSessionError.Code.canceledLogin.rawValue
-  }
-}
-
-/// Opens Pocket ID in the private system sheet.
-@MainActor
-private final class SignInSheet: NSObject, ASWebAuthenticationPresentationContextProviding {
-  private var session: ASWebAuthenticationSession?
-
-  func open(_ url: URL) async throws -> URL {
-    try await withCheckedThrowingContinuation { continuation in
-      let session = ASWebAuthenticationSession(
-        url: url,
-        callback: .customScheme("askesis")
-      ) { callbackURL, error in
-        if let error {
-          continuation.resume(throwing: error)
-        } else if let callbackURL {
-          continuation.resume(returning: callbackURL)
-        } else {
-          continuation.resume(throwing: SignInError.rejected)
-        }
-      }
-      session.prefersEphemeralWebBrowserSession = true
-      session.presentationContextProvider = self
-      self.session = session
-      if !session.start() {
-        self.session = nil
-        continuation.resume(throwing: SignInError.rejected)
-      }
-    }
-  }
-
-  func presentationAnchor(
-    for session: ASWebAuthenticationSession
-  ) -> ASPresentationAnchor {
-    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    let windows = scenes.flatMap(\.windows)
-    if let window = windows.first(where: \.isKeyWindow) ?? windows.first {
-      return window
-    }
-    return ASPresentationAnchor(windowScene: scenes[0])
+    (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
   }
 }

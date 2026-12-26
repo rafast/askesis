@@ -1,7 +1,9 @@
+import AuthenticationServices
 import SwiftUI
 
 struct SignInView: View {
   @Bindable var session: UserSession
+  @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
   var body: some View {
     ContentUnavailableView {
@@ -15,9 +17,20 @@ struct SignInView: View {
       }
     } actions: {
       Button("Sign in") {
-        Task { await session.signIn() }
+        Task {
+          await session.signIn { url in
+            try await webAuthenticationSession.authenticate(
+              using: url,
+              callback: .customScheme("askesis"),
+              preferredBrowserSession: .ephemeral,
+              additionalHeaderFields: [:]
+            )
+          }
+        }
       }
       .buttonStyle(.borderedProminent)
+      .controlSize(.large)
+      .font(.title3.bold())
       .disabled(isSigningIn)
     }
   }
