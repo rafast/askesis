@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Starts the local Pocket ID used in development, configures it, and can print a token or a sign-in link.
+# ACCESS_TOKEN_MINUTES sets the duration of the access token, 60 when it is absent.
 #
 #   scripts/pocket-id.sh
 #   scripts/pocket-id.sh token [user]
@@ -14,6 +15,7 @@ admin_key=local-development-only
 client_id=askesis-ios
 audience=https://api.askesis.test
 redirect_uri=askesis://sign-in
+access_token_minutes=${ACCESS_TOKEN_MINUTES:-60}
 tester_id=01900000-0000-7000-8000-000000000001
 other_id=01900000-0000-7000-8000-000000000002
 
@@ -119,6 +121,7 @@ upsert_client() {
   if ! body=$(jq -n \
     --arg id "$client_id" \
     --arg redirect "$redirect_uri" \
+    --argjson accessTokenMinutes "$access_token_minutes" \
     '{
       id:$id,
       name:"Askesis",
@@ -126,7 +129,7 @@ upsert_client() {
       pkceEnabled:true,
       skipConsent:true,
       deviceCodeEnabled:false,
-      accessTokenDurationMinutes:60,
+      accessTokenDurationMinutes:$accessTokenMinutes,
       callbackURLs:[$redirect],
       logoutCallbackURLs:["askesis://signed-out"]
     }'); then

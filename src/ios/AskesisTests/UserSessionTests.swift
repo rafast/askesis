@@ -1,5 +1,6 @@
 import AuthenticationServices
 import Foundation
+import Synchronization
 import Testing
 
 @testable import Askesis
@@ -8,11 +9,24 @@ private let validTokens = Data(
   #"{"access_token":"access","refresh_token":"refresh","id_token":"id","expires_in":3600}"#
     .utf8)
 
+private let renewedTokens = Data(
+  #"{"access_token":"new-access","refresh_token":"new-refresh","id_token":"new-id","expires_in":3600}"#
+    .utf8)
+
+private let fixedNow = Date(timeIntervalSince1970: 1_800_000_000)
+
 private let storedTokens = Tokens(
   accessToken: "access",
   refreshToken: "refresh",
   idToken: "id",
   expiresAt: Date(timeIntervalSince1970: 1_800_003_600)
+)
+
+private let endedTokens = Tokens(
+  accessToken: "access",
+  refreshToken: "refresh",
+  idToken: "id",
+  expiresAt: fixedNow
 )
 
 @MainActor
@@ -22,37 +36,35 @@ private let storedTokens = Tokens(
     store: store,
     send: { _ in (validTokens, http(200)) }
   )
-  session.resume()
+  await session.resume()
 
-  let before = Date()
   await session.signIn { url in callback(for: url) }
-  let after = Date()
 
   let saved = try #require(store.load())
   #expect(saved.accessToken == "access")
   #expect(saved.refreshToken == "refresh")
   #expect(saved.idToken == "id")
-  #expect(saved.expiresAt >= before.addingTimeInterval(3600))
-  #expect(saved.expiresAt <= after.addingTimeInterval(3600))
-  #expect(session.state == .signedIn(saved))
+  #expect(saved.expiresAt == fixedNow.addingTimeInterval(3600))
+  #expect(session.state == .signedIn)
 }
 
 @MainActor
-@Test func resumeWithStoredTokensSignsIn() {
+@Test func resumeWithStoredTokensSignsIn() async {
   let store = MemoryTokenStore()
   store.save(storedTokens)
   let session = makeSession(store: store)
 
-  session.resume()
+  await session.resume()
 
-  #expect(session.state == .signedIn(storedTokens))
+  #expect(session.state == .signedIn)
+  #expect(store.load() == storedTokens)
 }
 
 @MainActor
-@Test func resumeWithoutStoredTokensSignsOut() {
+@Test func resumeWithoutStoredTokensSignsOut() async {
   let session = makeSession()
 
-  session.resume()
+  await session.resume()
 
   #expect(session.state == .signedOut(nil))
 }
@@ -62,26 +74,26 @@ private let storedTokens = Tokens(
   let session = makeSession(
     send: { _ in (validTokens, http(400)) }
   )
-  session.resume()
+  await session.resume()
   await session.signIn { url in callback(for: url) }
 
-  session.resume()
+  await session.resume()
 
   #expect(session.state == .signedOut(.rejected))
   #expect(SignInError.rejected.message == "Sign-in failed. Try again.")
 }
 
 @MainActor
-@Test func resumeWhileSignedInDoesNothing() {
+@Test func resumeWhileSignedInDoesNothing() async {
   let store = MemoryTokenStore()
   store.save(storedTokens)
   let session = makeSession(store: store)
-  session.resume()
+  await session.resume()
   store.delete()
 
-  session.resume()
+  await session.resume()
 
-  #expect(session.state == .signedIn(storedTokens))
+  #expect(session.state == .signedIn)
 }
 
 @MainActor
@@ -92,10 +104,10 @@ private let storedTokens = Tokens(
       throw URLError(.badURL)
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { _ in
-    session.resume()
+    await session.resume()
     #expect(session.state == .signingIn)
     throw ASWebAuthenticationSessionError(.canceledLogin)
   }
@@ -104,13 +116,13 @@ private let storedTokens = Tokens(
 }
 
 @MainActor
-@Test func signOutDeletesTheTokensAndSignsOut() {
+@Test func signOutDeletesTheTokensAndSignsOut() async {
   let store = MemoryTokenStore()
   store.save(storedTokens)
   let session = makeSession(store: store)
-  session.resume()
+  await session.resume()
 
-  session.signOut()
+  await session.signOut()
 
   #expect(store.load() == nil)
   #expect(session.state == .signedOut(nil))
@@ -124,7 +136,7 @@ private let storedTokens = Tokens(
       throw URLError(.badURL)
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { _ in throw ASWebAuthenticationSessionError(.canceledLogin) }
 
@@ -136,7 +148,7 @@ private let storedTokens = Tokens(
   let session = makeSession(
     send: { _ in throw URLError(.notConnectedToInternet) }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -154,7 +166,7 @@ private let storedTokens = Tokens(
       throw URLError(.badURL)
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url, state: "other-state") }
 
@@ -169,7 +181,7 @@ private let storedTokens = Tokens(
       throw URLError(.badURL)
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url, code: nil) }
 
@@ -182,7 +194,7 @@ private let storedTokens = Tokens(
   let session = makeSession(
     send: { _ in (validTokens, http(400)) }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -194,7 +206,7 @@ private let storedTokens = Tokens(
   let session = makeSession(
     send: { _ in (validTokens, http(500)) }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -208,7 +220,7 @@ private let storedTokens = Tokens(
       (Data(#"{"access_token":"access","expires_in":3600}"#.utf8), http(200))
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -224,7 +236,7 @@ private let storedTokens = Tokens(
       throw URLError(.badURL)
     }
   )
-  session.resume()
+  await session.resume()
 
   await session.signIn { _ in
     opens += 1
@@ -240,11 +252,74 @@ private let storedTokens = Tokens(
 }
 
 @MainActor
+@Test func resumeWithARefusedRenewalShowsTheExpiredMessage() async {
+  let store = MemoryTokenStore()
+  store.save(endedTokens)
+  let session = makeSession(
+    store: store,
+    send: { _ in (Data(#"{"error":"invalid_grant"}"#.utf8), http(400)) }
+  )
+
+  await session.resume()
+
+  #expect(session.state == .signedOut(.expired))
+  #expect(SignInError.expired.message == "Your session ended. Sign in again.")
+  #expect(store.load() == nil)
+}
+
+@MainActor
+@Test func resumeWithoutConnectionStaysSignedIn() async {
+  let store = MemoryTokenStore()
+  store.save(endedTokens)
+  let session = makeSession(
+    store: store,
+    send: { _ in throw URLError(.notConnectedToInternet) }
+  )
+
+  await session.resume()
+
+  #expect(session.state == .signedIn)
+  #expect(store.load() == endedTokens)
+}
+
+@MainActor
+@Test func secondResumeRenewsATokenThatEndedMeanwhile() async throws {
+  let store = MemoryTokenStore()
+  store.save(storedTokens)
+  let clock = TestClock(fixedNow)
+  let requests = Mutex(0)
+  let session = makeSession(
+    store: store,
+    send: { _ in
+      requests.withLock { $0 += 1 }
+      return (renewedTokens, http(200))
+    },
+    now: { clock.now() }
+  )
+
+  await session.resume()
+  #expect(requests.withLock { $0 } == 0)
+  #expect(session.state == .signedIn)
+
+  clock.set(storedTokens.expiresAt)
+  await session.resume()
+
+  #expect(requests.withLock { $0 } == 1)
+  #expect(session.state == .signedIn)
+  let saved = try #require(store.load())
+  #expect(saved.accessToken == "new-access")
+  #expect(saved.refreshToken == "new-refresh")
+  #expect(saved.idToken == "new-id")
+  #expect(saved.expiresAt == storedTokens.expiresAt.addingTimeInterval(3600))
+}
+
+@MainActor
 private func makeSession(
   store: MemoryTokenStore = MemoryTokenStore(),
-  send: UserSession.Send? = nil
+  send: UserSession.Send? = nil,
+  now: @escaping @Sendable () -> Date = { fixedNow }
 ) -> UserSession {
-  UserSession(server: .local, store: store, send: send)
+  UserSession(server: .local, store: store, send: send, now: now)
 }
 
 private func callback(for authorize: URL, code: String? = "auth-code", state: String? = nil)
@@ -266,11 +341,27 @@ private func callback(for authorize: URL, code: String? = "auth-code", state: St
   return components.url!
 }
 
-private func http(_ status: Int) -> HTTPURLResponse {
+func http(_ status: Int) -> HTTPURLResponse {
   HTTPURLResponse(
     url: URL(string: "http://localhost:1411/api/oidc/token")!,
     statusCode: status,
     httpVersion: nil,
     headerFields: nil
   )!
+}
+
+final class TestClock: Sendable {
+  private let instant: Mutex<Date>
+
+  init(_ date: Date) {
+    instant = Mutex(date)
+  }
+
+  func now() -> Date {
+    instant.withLock { $0 }
+  }
+
+  func set(_ date: Date) {
+    instant.withLock { $0 = date }
+  }
 }

@@ -25,7 +25,7 @@ struct AskesisApp: App {
       }
       .onChange(of: scenePhase, initial: true) { _, phase in
         if phase == .active {
-          session.resume()
+          Task { await session.resume() }
         }
       }
     }

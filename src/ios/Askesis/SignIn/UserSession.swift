@@ -9,7 +9,7 @@ final class UserSession {
     case restoring
     case signedOut(SignInError?)
     case signingIn
-    case signedIn(Tokens)
+    case signedIn
   }
 
   typealias OpenSheet = @MainActor (URL) async throws -> URL
@@ -18,30 +18,39 @@ final class UserSession {
   private(set) var state: State = .restoring
 
   private let server: Server
-  private let store: TokenStore
   private let send: Send
+  private let now: @Sendable () -> Date
+  private let keeper: TokenKeeper
 
   init(
     server: Server = .current,
     store: TokenStore,
-    send: Send? = nil
+    send: Send? = nil,
+    now: @escaping @Sendable () -> Date = { Date() }
   ) {
     self.server = server
-    self.store = store
-    self.send = send ?? Self.sendWithEphemeralSession
+    let send = send ?? Self.sendWithEphemeralSession
+    self.send = send
+    self.now = now
+    self.keeper = TokenKeeper(server: server, store: store, send: send, now: now)
   }
 
   /// Reads the store only while restoring. The sign-in sheet also sends the
   /// app to the back and to the front, and an error must stay on the screen.
-  func resume() {
-    guard case .restoring = state else {
+  /// When the session is signed in, a renewal may run; a failure is ignored
+  /// so the home screen does not wait for the network.
+  func resume() async {
+    if case .restoring = state {
+      if await keeper.restore() {
+        state = .signedIn
+      } else {
+        state = .signedOut(nil)
+      }
+    }
+    guard case .signedIn = state else {
       return
     }
-    if let tokens = store.load() {
-      state = .signedIn(tokens)
-    } else {
-      state = .signedOut(nil)
-    }
+    _ = try? await accessToken()
   }
 
   func signIn(openSheet: OpenSheet) async {
@@ -66,13 +75,13 @@ final class UserSession {
       }
       guard let http = response as? HTTPURLResponse,
         http.statusCode == 200,
-        let tokens = Tokens(json: data, receivedAt: Date())
+        let tokens = Tokens(json: data, receivedAt: now())
       else {
         state = .signedOut(.rejected)
         return
       }
-      store.save(tokens)
-      state = .signedIn(tokens)
+      await keeper.keep(tokens)
+      state = .signedIn
     } catch {
       if Self.isCanceledLogin(error) {
         state = .signedOut(nil)
@@ -82,9 +91,20 @@ final class UserSession {
     }
   }
 
-  func signOut() {
-    store.delete()
+  func signOut() async {
+    await keeper.signOut()
     state = .signedOut(nil)
+  }
+
+  func accessToken() async throws -> String {
+    do {
+      return try await keeper.accessToken()
+    } catch TokenKeeper.Failure.refused {
+      if case .signedIn = state {
+        state = .signedOut(.expired)
+      }
+      throw TokenKeeper.Failure.refused
+    }
   }
 
   /// Writes nothing to disk: the session uses the ephemeral configuration.
