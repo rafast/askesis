@@ -13,7 +13,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.compare.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: compare
+        run: |
+          status=0
+          git diff --quiet HEAD^1 HEAD -- \
+            src/ios \
+            src/openapi.json \
+            scripts/verify-ios.sh \
+            scripts/generate-swift-client.sh \
+            .github/workflows/ios.yml || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "The app did not change."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          elif [ "$status" -eq 1 ]; then
+            echo "The app changed."
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The comparison failed."
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
   ios:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: xcode-27
     timeout-minutes: 20
     env:

@@ -43,7 +43,7 @@ Details in [CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [ADR-0009](adr/0009
 ## 3. Code quality
 
 - **.NET:** nullable reference types, .NET analyzers in *Recommended* mode, warnings treated as errors, code style enforced in the build. APIs that break a convention, such as `DateTime.UtcNow`, are banned in [BannedSymbols.txt](../src/backend/BannedSymbols.txt) and fail the build. *In place.*
-- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`. CI runs `scripts/verify-ios.sh`. *In place.*
+- **iOS app:** Swift 6 language mode with strict concurrency, warnings treated as errors and `swift-format`. CI runs `scripts/verify-ios.sh` when the app changes; `ios` is optional, and a change in the app needs `scripts/verify-ios.sh` run by the author and by the reviewer. *In place.*
 - **Formatting:** `.editorconfig` shared by every editor. *In place.*
 - **Reviews:** every change goes through a pull request with a checklist (tests, docs, no secrets or health data). *In place.*
 - **Dependencies:** few, deliberate, and updated weekly by Dependabot. *In place.*
