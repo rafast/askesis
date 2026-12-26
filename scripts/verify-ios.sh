@@ -61,7 +61,8 @@ test_app() {
     -scheme Askesis \
     -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' \
     -derivedDataPath src/ios/build \
-    -onlyUsePackageVersionsFromResolvedFile
+    -onlyUsePackageVersionsFromResolvedFile \
+    -collect-test-diagnostics never
 }
 
 run "Xcode 27" require_xcode_27

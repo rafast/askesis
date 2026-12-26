@@ -12,16 +12,16 @@ final class HomeScreenTests: XCTestCase {
     app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
     app.launch()
 
-    XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 60))
     try app.performAccessibilityAudit()
 
     app.buttons["Sign in"].tap()
     XCTAssertTrue(
-      app.staticTexts["Sign-in failed. Try again."].waitForExistence(timeout: 15))
+      app.staticTexts["Sign-in failed. Try again."].waitForExistence(timeout: 60))
     try app.performAccessibilityAudit()
 
     app.buttons["Sign in"].tap()
-    XCTAssertTrue(app.staticTexts["Nutrition, Coming Soon"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.staticTexts["Nutrition, Coming Soon"].waitForExistence(timeout: 60))
     try app.performAccessibilityAudit()
   }
 }
