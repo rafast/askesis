@@ -9,6 +9,7 @@ Askesis is an iOS app around an AI agent, the Daimon, that interprets the user's
 - **Quality bar:** [docs/engineering-standards.md](docs/engineering-standards.md).
 - **Backend code:** [src/backend/AGENTS.md](src/backend/AGENTS.md), before you change anything in `src/backend`.
 - **iOS app:** [src/ios/AGENTS.md](src/ios/AGENTS.md), before you change anything in `src/ios`.
+- **Look and wording of the app:** [DESIGN.md](DESIGN.md), before you create or change a screen.
 - **Issue tracker and domain docs for skills:** [docs/agents/](docs/agents/).
 
 ## Workflow

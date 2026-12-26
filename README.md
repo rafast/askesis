@@ -128,6 +128,7 @@ askesis/
 ├── .github/            CI workflows, release automation, templates, CONTRIBUTING
 ├── compose.yml         Local PostgreSQL, and Pocket ID for development
 ├── AGENTS.md           Instructions for coding agents (CLAUDE.md points to it)
+├── DESIGN.md           Visual identity of the app
 └── GLOSSARY.md         Domain language
 ```
 
