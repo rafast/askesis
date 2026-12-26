@@ -19,11 +19,7 @@ struct OptionalISO8601DateTranscoder: DateTranscoder {
   }
 
   func encode(_ date: Date) throws -> String {
-    let fractional = formatter(fractionalSeconds: true).string(from: date)
-    if fractional.contains(".") {
-      return fractional
-    }
-    return formatter(fractionalSeconds: false).string(from: date)
+    formatter(fractionalSeconds: true).string(from: date)
   }
 
   private func formatter(fractionalSeconds: Bool) -> ISO8601DateFormatter {

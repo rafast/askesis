@@ -18,13 +18,15 @@ import Testing
 
 @Test(
   arguments: [
-    "2026-03-01T10:00:00Z",
-    "2026-03-01T10:00:00.1Z",
-    "2026-03-01T10:00:00.123456Z",
-    "2026-03-01T10:00:00.1234567Z",
+    ("2026-03-01T10:00:00Z", 0.0),
+    ("2026-03-01T10:00:00.1Z", 0.1),
+    ("2026-03-01T10:00:00.123456Z", 0.123456),
+    ("2026-03-01T10:00:00.1234567Z", 0.1234567),
   ]
 )
-func checkInReadsUpdatedAtFractionsAndMildSoreness(updatedAt: String) async throws {
+func checkInReadsUpdatedAtFractionsAndMildSoreness(
+  updatedAt: String, fraction: Double
+) async throws {
   let json = """
     {
       "day": "2026-03-01",
@@ -49,7 +51,8 @@ func checkInReadsUpdatedAtFractionsAndMildSoreness(updatedAt: String) async thro
   let checkIn = try await client.getCheckIn(path: .init(day: "2026-03-01")).ok.body.json
 
   #expect(checkIn.answers.soreness == .mild)
-  #expect(checkIn.updatedAt == (try OptionalISO8601DateTranscoder().decode(updatedAt)))
+  let expected = Date(timeIntervalSince1970: 1_772_359_200 + fraction)
+  #expect(abs(checkIn.updatedAt.timeIntervalSince(expected)) < 0.001)
 }
 
 private struct FakeTransport: ClientTransport {
