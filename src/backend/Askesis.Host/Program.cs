@@ -6,6 +6,7 @@ using Askesis.Host;
 using Askesis.Host.Access;
 using Askesis.Prosoche;
 using Askesis.Readiness;
+using Microsoft.OpenApi;
 
 // In a container the host is process 1, which Linux does not let abort: after a crash it would hang, using a
 // whole core, and never be restarted. So it exits instead.
@@ -35,7 +36,19 @@ if (!onlyMigrates)
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(TimeZoneInfo.FindSystemTimeZoneById(userTimeZone));
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    // .NET writes enums without a type, and the Swift client then gets an untyped value.
+    options.AddSchemaTransformer((schema, _, _) =>
+    {
+        if (schema.Enum is { Count: > 0 } && schema is OpenApiSchema concrete)
+        {
+            concrete.Type = JsonSchemaType.String;
+        }
+
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 

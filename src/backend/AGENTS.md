@@ -18,6 +18,7 @@ Example: [CheckInEndpoints](Modules/Askesis.Prosoche/CheckIns/CheckInEndpoints.c
 - It requires a valid token without any extra code. `AllowAnonymous` belongs to `/health` only, and a test checks it.
 - It returns `TypedResults`, and an error is a problem details answer that says what to do. `WithName`, `WithSummary` and `ProducesProblem` complete the OpenAPI document, from which the app's client is generated.
 - Requests and responses are records. In JSON, every field is required and enums travel by name.
+- After changing an endpoint, run `scripts/update-contract.sh` and commit what it changes.
 
 ## The database
 

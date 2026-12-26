@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A10000000000000000000060 /* OpenAPIRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000064 /* OpenAPIRuntime */; };
+		A10000000000000000000061 /* OpenAPIURLSession in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000065 /* OpenAPIURLSession */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A10000000000000000000031 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000060 /* OpenAPIRuntime in Frameworks */,
+				A10000000000000000000061 /* OpenAPIURLSession in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,6 +118,10 @@
 				A10000000000000000000005 /* Askesis */,
 			);
 			name = Askesis;
+			packageProductDependencies = (
+				A10000000000000000000064 /* OpenAPIRuntime */,
+				A10000000000000000000065 /* OpenAPIURLSession */,
+			);
 			productName = Askesis;
 			productReference = A10000000000000000000008 /* Askesis.app */;
 			productType = "com.apple.product-type.application";
@@ -175,6 +186,10 @@
 			);
 			mainGroup = A10000000000000000000003;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A10000000000000000000062 /* XCRemoteSwiftPackageReference "swift-openapi-runtime" */,
+				A10000000000000000000063 /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -380,6 +395,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A10000000000000000000062 /* XCRemoteSwiftPackageReference "swift-openapi-runtime" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-openapi-runtime";
+			requirement = {
+				kind = exactVersion;
+				version = 1.13.4;
+			};
+		};
+		A10000000000000000000063 /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-openapi-urlsession";
+			requirement = {
+				kind = exactVersion;
+				version = 1.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000064 /* OpenAPIRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000062 /* XCRemoteSwiftPackageReference "swift-openapi-runtime" */;
+			productName = OpenAPIRuntime;
+		};
+		A10000000000000000000065 /* OpenAPIURLSession */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000063 /* XCRemoteSwiftPackageReference "swift-openapi-urlsession" */;
+			productName = OpenAPIURLSession;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }

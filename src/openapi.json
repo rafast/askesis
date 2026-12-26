@@ -1,0 +1,379 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Askesis.Host | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost/"
+    }
+  ],
+  "paths": {
+    "/api/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Confirms that the signed-in user may use the API and returns the user's time zone.",
+        "operationId": "GetMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/checkins/{day}": {
+      "get": {
+        "tags": [
+          "Check-ins"
+        ],
+        "summary": "Reads the check-in of a local day.",
+        "operationId": "GetCheckIn",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Check-ins"
+        ],
+        "summary": "Creates or edits the check-in of the current local day.",
+        "operationId": "SubmitCheckIn",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BodyArea": {
+        "enum": [
+          "neck",
+          "shoulders",
+          "arms",
+          "elbows",
+          "wristsAndHands",
+          "chest",
+          "upperBack",
+          "lowerBack",
+          "core",
+          "hips",
+          "glutes",
+          "thighs",
+          "knees",
+          "calves",
+          "anklesAndFeet"
+        ],
+        "type": "string",
+        "description": "Where soreness or pain is. Stored by name: renaming a value needs a data migration."
+      },
+      "CheckInAnswers": {
+        "required": [
+          "sleepQuality",
+          "energy",
+          "mood",
+          "soreness",
+          "sorenessAreas",
+          "pain",
+          "painAreas",
+          "symptoms"
+        ],
+        "type": "object",
+        "properties": {
+          "sleepQuality": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "energy": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "mood": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "soreness": {
+            "$ref": "#/components/schemas/Intensity"
+          },
+          "sorenessAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BodyArea"
+            }
+          },
+          "pain": {
+            "$ref": "#/components/schemas/Intensity"
+          },
+          "painAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BodyArea"
+            }
+          },
+          "symptoms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Symptom"
+            }
+          }
+        },
+        "description": "The answers to the six questions of the check-in (ADR-0018). On the scales, higher is better."
+      },
+      "CheckInResponse": {
+        "required": [
+          "day",
+          "answers",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/CheckInAnswers"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Intensity": {
+        "enum": [
+          "none",
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "type": "string",
+        "description": "How strong soreness or pain is. Stored by name: renaming a value needs a data migration."
+      },
+      "MeResponse": {
+        "required": [
+          "timeZone"
+        ],
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Symptom": {
+        "enum": [
+          "fever",
+          "chills",
+          "bodyAches",
+          "soreThroat",
+          "congestion",
+          "cough",
+          "headache",
+          "stomachUpset",
+          "chestPain",
+          "shortnessOfBreath",
+          "fainting",
+          "palpitations"
+        ],
+        "type": "string",
+        "description": "A sign of illness. Which symptoms are red flags is decided by the Readiness module (ADR-0018).\nStored by name: renaming a value needs a data migration."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Me"
+    },
+    {
+      "name": "Check-ins"
+    }
+  ]
+}

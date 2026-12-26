@@ -5,4 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="../../Askesis.Host/Askesis.Host.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../openapi.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
