@@ -5,32 +5,126 @@ import Testing
 @testable import Askesis
 
 private let validTokens = Data(
-  #"{"access_token":"access","refresh_token":"refresh","id_token":"id"}"#.utf8)
+  #"{"access_token":"access","refresh_token":"refresh","id_token":"id","expires_in":3600}"#
+    .utf8)
+
+private let storedTokens = Tokens(
+  accessToken: "access",
+  refreshToken: "refresh",
+  idToken: "id",
+  expiresAt: Date(timeIntervalSince1970: 1_800_003_600)
+)
 
 @MainActor
-@Test func validAnswerAndExchangeSignsInWithTheThreeTokens() async {
-  let session = UserSession(
-    server: .local,
+@Test func validAnswerAndExchangeSignsInWithTheThreeTokens() async throws {
+  let store = MemoryTokenStore()
+  let session = makeSession(
+    store: store,
     send: { _ in (validTokens, http(200)) }
   )
+  session.resume()
 
+  let before = Date()
+  await session.signIn { url in callback(for: url) }
+  let after = Date()
+
+  let saved = try #require(store.load())
+  #expect(saved.accessToken == "access")
+  #expect(saved.refreshToken == "refresh")
+  #expect(saved.idToken == "id")
+  #expect(saved.expiresAt >= before.addingTimeInterval(3600))
+  #expect(saved.expiresAt <= after.addingTimeInterval(3600))
+  #expect(session.state == .signedIn(saved))
+}
+
+@MainActor
+@Test func resumeWithStoredTokensSignsIn() {
+  let store = MemoryTokenStore()
+  store.save(storedTokens)
+  let session = makeSession(store: store)
+
+  session.resume()
+
+  #expect(session.state == .signedIn(storedTokens))
+}
+
+@MainActor
+@Test func resumeWithoutStoredTokensSignsOut() {
+  let session = makeSession()
+
+  session.resume()
+
+  #expect(session.state == .signedOut(nil))
+}
+
+@MainActor
+@Test func resumeAfterARejectedSignInKeepsTheError() async {
+  let session = makeSession(
+    send: { _ in (validTokens, http(400)) }
+  )
+  session.resume()
   await session.signIn { url in callback(for: url) }
 
-  #expect(
-    session.state
-      == .signedIn(
-        Tokens(accessToken: "access", refreshToken: "refresh", idToken: "id")))
+  session.resume()
+
+  #expect(session.state == .signedOut(.rejected))
+  #expect(SignInError.rejected.message == "Sign-in failed. Try again.")
+}
+
+@MainActor
+@Test func resumeWhileSignedInDoesNothing() {
+  let store = MemoryTokenStore()
+  store.save(storedTokens)
+  let session = makeSession(store: store)
+  session.resume()
+  store.delete()
+
+  session.resume()
+
+  #expect(session.state == .signedIn(storedTokens))
+}
+
+@MainActor
+@Test func resumeWhileSigningInDoesNothing() async {
+  let session = makeSession(
+    send: { _ in
+      Issue.record("exchange must not run")
+      throw URLError(.badURL)
+    }
+  )
+  session.resume()
+
+  await session.signIn { _ in
+    session.resume()
+    #expect(session.state == .signingIn)
+    throw ASWebAuthenticationSessionError(.canceledLogin)
+  }
+
+  #expect(session.state == .signedOut(nil))
+}
+
+@MainActor
+@Test func signOutDeletesTheTokensAndSignsOut() {
+  let store = MemoryTokenStore()
+  store.save(storedTokens)
+  let session = makeSession(store: store)
+  session.resume()
+
+  session.signOut()
+
+  #expect(store.load() == nil)
+  #expect(session.state == .signedOut(nil))
 }
 
 @MainActor
 @Test func closingTheSheetSignsOutWithoutAMessage() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in
       Issue.record("exchange must not run after cancel")
       throw URLError(.badURL)
     }
   )
+  session.resume()
 
   await session.signIn { _ in throw ASWebAuthenticationSessionError(.canceledLogin) }
 
@@ -39,10 +133,10 @@ private let validTokens = Data(
 
 @MainActor
 @Test func exchangeWithNoAnswerIsUnreachable() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in throw URLError(.notConnectedToInternet) }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -54,13 +148,13 @@ private let validTokens = Data(
 
 @MainActor
 @Test func anotherStateNeverReachesTheExchange() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in
       Issue.record("exchange must not run when the state does not match")
       throw URLError(.badURL)
     }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url, state: "other-state") }
 
@@ -69,13 +163,13 @@ private let validTokens = Data(
 
 @MainActor
 @Test func missingCodeIsRejected() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in
       Issue.record("exchange must not run without a code")
       throw URLError(.badURL)
     }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url, code: nil) }
 
@@ -85,10 +179,10 @@ private let validTokens = Data(
 
 @MainActor
 @Test func statusOtherThan200IsRejected() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in (validTokens, http(400)) }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -97,10 +191,10 @@ private let validTokens = Data(
 
 @MainActor
 @Test func status500WithValidTokensIsRejected() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in (validTokens, http(500)) }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -109,12 +203,12 @@ private let validTokens = Data(
 
 @MainActor
 @Test func answerWithoutTheThreeTokensIsRejected() async {
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in
-      (Data(#"{"access_token":"access"}"#.utf8), http(200))
+      (Data(#"{"access_token":"access","expires_in":3600}"#.utf8), http(200))
     }
   )
+  session.resume()
 
   await session.signIn { url in callback(for: url) }
 
@@ -124,13 +218,13 @@ private let validTokens = Data(
 @MainActor
 @Test func secondTapWhileSigningInOpensNoSecondSheet() async {
   var opens = 0
-  let session = UserSession(
-    server: .local,
+  let session = makeSession(
     send: { _ in
       Issue.record("exchange must not run")
       throw URLError(.badURL)
     }
   )
+  session.resume()
 
   await session.signIn { _ in
     opens += 1
@@ -143,6 +237,14 @@ private let validTokens = Data(
 
   #expect(opens == 1)
   #expect(session.state == .signedOut(nil))
+}
+
+@MainActor
+private func makeSession(
+  store: MemoryTokenStore = MemoryTokenStore(),
+  send: UserSession.Send? = nil
+) -> UserSession {
+  UserSession(server: .local, store: store, send: send)
 }
 
 private func callback(for authorize: URL, code: String? = "auth-code", state: String? = nil)

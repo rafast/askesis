@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+  var session: UserSession
+
   var body: some View {
     NavigationStack {
       List(HomeArea.allCases) { area in
@@ -12,6 +14,11 @@ struct HomeView: View {
         .accessibilityElement(children: .combine)
       }
       .navigationTitle("Askesis")
+      .toolbar {
+        Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right") {
+          session.signOut()
+        }
+      }
     }
   }
 }
