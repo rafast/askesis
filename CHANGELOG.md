@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0](https://github.com/rafast/askesis/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **ios:** create the app with its home screen ([#30](https://github.com/rafast/askesis/issues/30)) ([aa62eca](https://github.com/rafast/askesis/commit/aa62eca93849c5df5067841ca8f5097b6c006957))
+* **ios:** generate the API client from the contract ([#35](https://github.com/rafast/askesis/issues/35)) ([d5ee313](https://github.com/rafast/askesis/commit/d5ee313d9995ed287ace2858928b7b3ebbf26c77))
+* **ios:** sign in with Pocket ID ([#37](https://github.com/rafast/askesis/issues/37)) ([545ae63](https://github.com/rafast/askesis/commit/545ae6391a205b0e415d00f1a2139d6eee5e341e))
+
 ## [0.4.0](https://github.com/rafast/askesis/compare/v0.3.0...v0.4.0) (2026-12-25)
 
 
