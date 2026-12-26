@@ -1,6 +1,6 @@
 # ADR-0025: A SwiftUI app for iOS
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0031](0031-visual-identity.md)
 - **Date:** 2026-12-24
 
 This ADR replaces the React web app in [ADR-0011](0011-daily-readiness.md) and [ADR-0015](0015-api-contract-and-access.md). It also refines the demo of ADR-0015.
