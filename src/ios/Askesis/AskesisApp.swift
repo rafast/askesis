@@ -25,6 +25,7 @@ struct AskesisApp: App {
         }
       }
       .preferredColorScheme(testAppearance)
+      .environment(\.movementIsOff, movementIsOff)
       .onChange(of: scenePhase, initial: true) { _, phase in
         if phase == .active {
           Task { await session.resume() }
@@ -47,6 +48,17 @@ struct AskesisApp: App {
       }
     #else
       return nil
+    #endif
+  }
+
+  /// The interface tests turn the movement off with `ASKESIS_MOVEMENT`.
+  /// On the iPhone the rings and the light always move, unless Reduce Motion
+  /// is on.
+  private var movementIsOff: Bool {
+    #if targetEnvironment(simulator)
+      ProcessInfo.processInfo.environment["ASKESIS_MOVEMENT"] == "off"
+    #else
+      false
     #endif
   }
 }
