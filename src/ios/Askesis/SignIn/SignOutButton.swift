@@ -11,9 +11,7 @@ struct SignOutButton: View {
       Button("Sign out") {
         Task { await session.signOut() }
       }
-      .buttonStyle(.borderedProminent)
-      .controlSize(.large)
-      .font(.title3.bold())
+      .filledButton()
     } else {
       Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right") {
         Task { await session.signOut() }

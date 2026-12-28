@@ -14,9 +14,8 @@ struct HomeView: View {
             }
           } header: {
             Text("Hello, \(name).")
-              .font(.title2)
-              .fontDesign(.serif)
-              .foregroundStyle(Color.primary)
+              .mainSentence()
+              .padding(.bottom, 8)
               .textCase(nil)
           }
         } else {
@@ -25,7 +24,10 @@ struct HomeView: View {
           }
         }
       }
+      .scrollContentBackground(.hidden)
+      .screenBackground()
       .navigationTitle("Askesis")
+      .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         SignOutButton(session: session)
       }
@@ -35,9 +37,12 @@ struct HomeView: View {
   private func areaRow(_ area: HomeArea) -> some View {
     VStack(alignment: .leading) {
       Text(area.name)
+        .foregroundStyle(Color(.text))
       Text("Coming Soon")
         .font(.subheadline)
+        .foregroundStyle(Color(.secondaryText))
     }
+    .listRowBackground(Color(.card))
     .accessibilityElement(children: .combine)
   }
 }

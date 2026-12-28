@@ -32,6 +32,8 @@
 		A10000000000000000000008 /* Askesis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Askesis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000009 /* AskesisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AskesisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000000A /* AskesisUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AskesisUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000070 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000071 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -85,6 +87,7 @@
 				A10000000000000000000005 /* Askesis */,
 				A10000000000000000000006 /* AskesisTests */,
 				A10000000000000000000007 /* AskesisUITests */,
+				A10000000000000000000072 /* Config */,
 				A10000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,6 +100,15 @@
 				A1000000000000000000000A /* AskesisUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000072 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000070 /* Info.plist */,
+				A10000000000000000000071 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -266,6 +278,7 @@
 /* Begin XCBuildConfiguration section */
 		A10000000000000000000050 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000071 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -285,6 +298,7 @@
 		};
 		A10000000000000000000051 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000071 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -302,8 +316,9 @@
 		A10000000000000000000052 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
+				INFOPLIST_FILE = Config/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -311,8 +326,9 @@
 		A10000000000000000000053 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accent;
+				INFOPLIST_FILE = Config/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -321,7 +337,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Askesis.app/Askesis";
 			};
@@ -331,7 +347,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Askesis.app/Askesis";
 			};
@@ -340,7 +356,7 @@
 		A10000000000000000000056 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = Askesis;
 			};
@@ -349,7 +365,7 @@
 		A10000000000000000000057 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.rafast.askesis.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.rafatelles.askesis.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = Askesis;
 			};
