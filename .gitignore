@@ -18,6 +18,7 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 src/ios/build/
+src/ios/Config/Local.xcconfig
 .build/
 
 # OS / IDE

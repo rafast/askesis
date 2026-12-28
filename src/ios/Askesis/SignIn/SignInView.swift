@@ -7,7 +7,13 @@ struct SignInView: View {
 
   var body: some View {
     ContentUnavailableView {
-      Label("Askesis", systemImage: "figure.mind.and.body")
+      Label {
+        Text("Askesis")
+          .mainSentence()
+      } icon: {
+        Image(systemName: "figure.mind.and.body")
+          .foregroundStyle(Color(.accent))
+      }
     } description: {
       VStack(spacing: 8) {
         Text("Your training, recovery and wellbeing in one place.")
@@ -15,6 +21,7 @@ struct SignInView: View {
           Text(message)
         }
       }
+      .foregroundStyle(Color(.secondaryText))
     } actions: {
       Button("Sign in") {
         Task {
@@ -28,11 +35,10 @@ struct SignInView: View {
           }
         }
       }
-      .buttonStyle(.borderedProminent)
-      .controlSize(.large)
-      .font(.title3.bold())
+      .filledButton()
       .disabled(isSigningIn)
     }
+    .screenBackground()
   }
 
   private var isSigningIn: Bool {

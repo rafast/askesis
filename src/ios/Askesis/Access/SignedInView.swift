@@ -22,30 +22,36 @@ struct SignedInView: View {
       switch check.state {
       case .checking:
         ProgressView("Checking your access")
+          .foregroundStyle(Color(.secondaryText))
+          .screenBackground()
       case .allowed(let name):
         HomeView(session: session, name: name)
       case .notAllowed:
         ContentUnavailableView {
           Text("No access")
+            .mainSentence()
         } description: {
           Text("This account cannot use Askesis. Sign out to use another one.")
+            .foregroundStyle(Color(.secondaryText))
         } actions: {
           SignOutButton(session: session, prominent: true)
         }
+        .screenBackground()
       case .unavailable:
         NavigationStack {
           ContentUnavailableView {
             Text("Askesis did not answer")
+              .mainSentence()
           } description: {
             Text("Check your connection and try again.")
+              .foregroundStyle(Color(.secondaryText))
           } actions: {
             Button("Try again") {
               Task { await check.run() }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .font(.title3.bold())
+            .filledButton()
           }
+          .screenBackground()
           .toolbar {
             SignOutButton(session: session)
           }

@@ -51,6 +51,8 @@ dotnet run --project src/backend/Askesis.Host
 
 To run the app, start Pocket ID with `scripts/pocket-id.sh` and the API with `scripts/run-host.sh`, open `src/ios/Askesis.xcodeproj` in Xcode, choose the iPhone 18 Pro simulator and press Run. Signing in needs Pocket ID, and the home screen needs the API. `scripts/pocket-id.sh link` gives the code of the test user: it is the last part of the link, after the last `/`. `scripts/verify-ios.sh` checks the formatting, builds the app and runs its tests.
 
+To install the app on an iPhone, create `src/ios/Config/Local.xcconfig` with the line `DEVELOPMENT_TEAM = <team ID>`, instead of choosing the team in Xcode.
+
 ### Settings
 
 Outside development, the host does not start without the connection string, the Access issuer, the Access audience and the Access user ID. In environment variables, write `:` as `__`, such as `Access__Audience`.

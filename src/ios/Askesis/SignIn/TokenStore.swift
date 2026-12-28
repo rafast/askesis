@@ -11,7 +11,7 @@ protocol TokenStore: Sendable {
 /// One generic-password Keychain item per issuer. Readable only while this
 /// device is unlocked, and left out of backups to another device.
 struct KeychainTokenStore: TokenStore {
-  static let defaultService = "io.github.rafast.askesis.tokens"
+  static let defaultService = "dev.rafatelles.askesis.tokens"
 
   private let service: String
   private let account: String
