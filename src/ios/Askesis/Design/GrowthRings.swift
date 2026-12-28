@@ -7,6 +7,11 @@ extension EnvironmentValues {
 
 /// The growth rings and the gold light, drawn in one canvas.
 struct GrowthRings: View {
+  /// Where the glow ends, in parts of the symbol.
+  private static let glowEnd = 1.36
+  /// Where the light ends, in parts of the symbol.
+  private static let lightEnd = 1.2
+
   @State private var clock = MovementClock()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.movementIsOff) private var movementIsOff
@@ -31,7 +36,9 @@ struct GrowthRings: View {
     .aspectRatio(1, contentMode: .fit)
     .accessibilityHidden(true)
     .onChange(of: scenePhase, initial: true) { _, phase in
-      guard !movementOff else { return }
+      // The clock may run while the light is still. If it stayed at 0
+      // under Reduce Motion, turning Reduce Motion off would hide the
+      // symbol until the rings were drawn again.
       let now = Date()
       if phase == .active {
         clock.run(at: now)
@@ -48,7 +55,7 @@ struct GrowthRings: View {
     movementOff: Bool
   ) {
     let side = min(size.width, size.height)
-    let half = (side / 2) / 1.36
+    let half = (side / 2) / Self.glowEnd
     let center = CGPoint(x: size.width / 2, y: size.height / 2)
     let ringsReady = movementOff || time >= GrowthRing.drawingTime
     if ringsReady {
@@ -73,7 +80,7 @@ struct GrowthRings: View {
     half: CGFloat,
     breath: Breath
   ) {
-    let radius = 1.36 * half
+    let radius = Self.glowEnd * half
     var stops: [Gradient.Stop] = []
     for index in 0..<13 {
       let p = Double(index) / 12
@@ -97,7 +104,7 @@ struct GrowthRings: View {
     half: CGFloat,
     breath: Breath
   ) {
-    let radius = 1.2 * half
+    let radius = Self.lightEnd * half
     let shift = 1 - 0.8 * breath.air
     let lightCenter = CGPoint(
       x: center.x + CGFloat(-0.064 * Double(half) * shift),
@@ -105,7 +112,7 @@ struct GrowthRings: View {
     )
     var stops: [Gradient.Stop] = []
     for index in 0..<25 {
-      let d = 1.2 * Double(index) / 24
+      let d = Self.lightEnd * Double(index) / 24
       let location = Double(index) / 24
       stops.append(
         Gradient.Stop(
@@ -163,14 +170,7 @@ struct GrowthRings: View {
   }
 
   private func ringPath(ring: GrowthRing, center: CGPoint, half: CGFloat) -> Path {
-    let points = canvasPoints(ring: ring, center: center, half: half)
-    var path = Path()
-    path.move(to: points[0])
-    for point in points.dropFirst() {
-      path.addLine(to: point)
-    }
-    path.closeSubpath()
-    return path
+    closedPath(from: canvasPoints(ring: ring, center: center, half: half))
   }
 
   private func bandPath(
@@ -213,16 +213,14 @@ struct GrowthRings: View {
           y: point.y - CGFloat(outward) * normalY * halfWidth
         ))
     }
+    var path = closedPath(from: outer)
+    path.addPath(closedPath(from: inner))
+    return path
+  }
+
+  private func closedPath(from points: [CGPoint]) -> Path {
     var path = Path()
-    path.move(to: outer[0])
-    for point in outer.dropFirst() {
-      path.addLine(to: point)
-    }
-    path.closeSubpath()
-    path.move(to: inner[0])
-    for point in inner.dropFirst() {
-      path.addLine(to: point)
-    }
+    path.addLines(points)
     path.closeSubpath()
     return path
   }

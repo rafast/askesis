@@ -13,7 +13,7 @@ import Testing
   for ring in GrowthRing.even {
     #expect(ring.points.count == 180)
     let first = ring.point(at: 0)
-    let closed = ring.pointAfterAFullTurn()
+    let closed = ring.point(at: GrowthRing.pointCount)
     #expect(hypot(first.x - closed.x, first.y - closed.y) < 1e-12)
   }
 }
@@ -57,17 +57,4 @@ private func nearestDistance(_ first: GrowthRing, _ second: GrowthRing) -> Doubl
     }
   }
   return nearest
-}
-
-extension GrowthRing {
-  fileprivate func pointAfterAFullTurn() -> (x: Double, y: Double) {
-    let theta = startAngle + 2 * Double.pi
-    let shared =
-      0.030 * sin(2 * theta + 0.6) + 0.018 * sin(3 * theta + 2.1) + 0.007 * sin(5 * theta + 4.0)
-    let detail = a * sin(4 * theta + pa) + b * sin(7 * theta + pb)
-    let distance = radius * (1 + shared) + detail * 0.45 * min(1, 0.25 + radius)
-    let x = distance * cos(theta) - 0.075 * (1 - radius)
-    let y = distance * sin(theta) + 0.060 * (1 - radius)
-    return (x, y)
-  }
 }
