@@ -17,6 +17,28 @@ final class HomeScreenTests: XCTestCase {
   }
 
   @MainActor
+  func testSignInScreenMovesWhenMovementIsOn() throws {
+    let server = try FakeServer()
+    try server.start()
+    defer { server.stop() }
+
+    let app = XCUIApplication()
+    app.launchEnvironment["ASKESIS_ISSUER"] = server.issuer.absoluteString
+    app.launchEnvironment["ASKESIS_API"] = server.issuer.absoluteString
+    app.launchEnvironment["ASKESIS_APPEARANCE"] = "dark"
+    app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
+    app.launch()
+
+    XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 60))
+    let opened = Date()
+    wait(until: opened.addingTimeInterval(3))
+    let first = screenshotWithoutStatusBar(in: app)
+    wait(until: opened.addingTimeInterval(5))
+    let second = screenshotWithoutStatusBar(in: app)
+    XCTAssertNotEqual(first, second, "The sign-in screen did not move.")
+  }
+
+  @MainActor
   private func signInPersistsUntilSignOutAndPassesTheAccessibilityAudit(appearance: String) throws {
     let server = try FakeServer()
     try server.start()
@@ -26,11 +48,13 @@ final class HomeScreenTests: XCTestCase {
     app.launchEnvironment["ASKESIS_ISSUER"] = server.issuer.absoluteString
     app.launchEnvironment["ASKESIS_API"] = server.issuer.absoluteString
     app.launchEnvironment["ASKESIS_APPEARANCE"] = appearance
+    app.launchEnvironment["ASKESIS_MOVEMENT"] = "off"
     app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
     app.launch()
 
     XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 60))
     assertBackgroundMatches(appearance, in: app)
+    assertSignInScreenIsStill(in: app)
     try app.performAccessibilityAudit()
 
     app.buttons["Sign in"].tap()
@@ -87,6 +111,46 @@ final class HomeScreenTests: XCTestCase {
       XCTAssertLessThan(luminance, 0.5, "The background is not dark.")
     } else {
       XCTAssertGreaterThan(luminance, 0.5, "The background is not light.")
+    }
+  }
+
+  @MainActor
+  private func assertSignInScreenIsStill(in app: XCUIApplication) {
+    let first = screenshotWithoutStatusBar(in: app)
+    Thread.sleep(forTimeInterval: 1)
+    let second = screenshotWithoutStatusBar(in: app)
+    XCTAssertEqual(first, second, "The sign-in screen moved.")
+  }
+
+  @MainActor
+  private func screenshotWithoutStatusBar(in app: XCUIApplication) -> Data {
+    let image = app.screenshot().image
+    guard let cgImage = image.cgImage else {
+      XCTFail("The screenshot has no image.")
+      return Data()
+    }
+    let scale = image.scale
+    // The status bar is not in the app's accessibility tree. Crop a strip
+    // tall enough for the Dynamic Island bar on this simulator.
+    let statusBarHeight = min(62 * scale, CGFloat(cgImage.height) / 4)
+    let crop = CGRect(
+      x: 0,
+      y: statusBarHeight,
+      width: CGFloat(cgImage.width),
+      height: CGFloat(cgImage.height) - statusBarHeight
+    )
+    guard let cropped = cgImage.cropping(to: crop) else {
+      XCTFail("The screenshot could not be cropped.")
+      return Data()
+    }
+    return UIImage(cgImage: cropped, scale: scale, orientation: image.imageOrientation)
+      .pngData() ?? Data()
+  }
+
+  private func wait(until date: Date) {
+    let remaining = date.timeIntervalSinceNow
+    if remaining > 0 {
+      Thread.sleep(forTimeInterval: remaining)
     }
   }
 

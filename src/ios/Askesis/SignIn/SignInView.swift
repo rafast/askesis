@@ -6,24 +6,25 @@ struct SignInView: View {
   @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
   var body: some View {
-    ContentUnavailableView {
-      Label {
-        Text("Askesis")
-          .mainSentence()
-      } icon: {
-        Image(systemName: "figure.mind.and.body")
-          .foregroundStyle(Color(.accent))
+    ViewThatFits(in: .vertical) {
+      content(showsSymbol: true)
+      ScrollView {
+        content(showsSymbol: false)
       }
-    } description: {
-      VStack(spacing: 8) {
-        Text("Your training, recovery and wellbeing in one place.")
-        if let message = errorMessage {
-          Text(message)
-        }
+    }
+    .screenBackground()
+  }
+
+  private func content(showsSymbol: Bool) -> some View {
+    VStack(spacing: 0) {
+      Spacer(minLength: 0)
+      if showsSymbol {
+        GrowthRings()
+          .frame(minHeight: 130, idealHeight: 130, maxHeight: 354)
       }
-      .foregroundStyle(Color(.secondaryText))
-    } actions: {
-      Button("Sign in") {
+      texts
+      Spacer(minLength: 24)
+      Button {
         Task {
           await session.signIn { url in
             try await webAuthenticationSession.authenticate(
@@ -34,11 +35,31 @@ struct SignInView: View {
             )
           }
         }
+      } label: {
+        Text("Sign in")
+          .frame(maxWidth: .infinity)
       }
       .filledButton()
+      .padding(.horizontal, 24)
+      .padding(.bottom, 16)
       .disabled(isSigningIn)
     }
-    .screenBackground()
+  }
+
+  private var texts: some View {
+    VStack(spacing: 8) {
+      Text("Askesis")
+        .mainSentence()
+        .accessibilityAddTraits(.isHeader)
+      Text("Your training, recovery and wellbeing in one place.")
+      if let message = errorMessage {
+        Text(message)
+      }
+    }
+    .multilineTextAlignment(.center)
+    .foregroundStyle(Color(.secondaryText))
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, 24)
   }
 
   private var isSigningIn: Bool {
