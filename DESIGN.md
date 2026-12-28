@@ -1,6 +1,6 @@
 # Design
 
-How Askesis looks, moves and speaks. Every screen of the app follows this document. The reasons are in [ADR-0031](docs/adr/0031-visual-identity.md), and the terms in the [glossary](GLOSSARY.md).
+How Askesis looks, moves and speaks. Every screen of the app follows this document. The reasons are in [ADR-0031](docs/adr/0031-visual-identity.md) and [ADR-0032](docs/adr/0032-light-of-the-symbol.md), and the terms in the [glossary](GLOSSARY.md).
 
 > **Askesis is a serene sage who values constancy.** It says little, explains why, and remembers that results come from routine, not from one perfect day.
 
@@ -29,7 +29,8 @@ The sage is in the voice and the pace, never in a drawing of a person.
 - Views use the names, from the asset catalog, and never a hexadecimal value.
 - Olive marks what the user can touch, what is selected, the symbol and today. It never means "good".
 - **Red is only for red flags**, with the red of the system.
-- No gradients, except the light behind the symbol described in [Movement](#movement).
+- **Gold is only for the [light of the symbol](#light).** It never marks a state, a button or a text.
+- No gradients, except this light.
 - Text has a contrast of at least 4.5:1 on the backgrounds of the table. A new combination is calculated before it is used.
 - In dark mode, `accentFill` has only 2.74:1 against `card`. A selected option therefore also has bold text in `onAccentFill`. If it is hard to see on the iPhone, `#616F39` has 3.09:1 and keeps the text readable.
 
@@ -54,6 +55,29 @@ The growth rings of a tree: age brings wisdom, and each ring comes from a period
 
 - The category always has its word next to the symbol, because small versions look alike. VoiceOver reads the word and skips the drawing.
 - The app icon has the rings alone, with fewer lines so it reads when small.
+
+### Light
+
+A gold light that breathes behind the rings. It is always strongest at the center and softer as it spreads, with a faint glow around the symbol.
+
+| Name | Use | Dark | Light |
+| --- | --- | --- | --- |
+| `lightCore` | The center of the light | `#FBC94E` | `#FFD659` |
+| `lightMiddle` | Halfway, and the glow | `#E3A124` | `#EDB02E` |
+| `lightEdge` | Where the light ends | `#C2861E` | `#D9A23A` |
+| `lightLine` | The lines of the rings, where the light touches them | `#FFF6DC` | `#80560F` |
+
+| Phase | Time | What the light does |
+| --- | --- | --- |
+| Breathe in | 4 s | Grows from the center to the outermost ring. |
+| Hold | 2 s | Swells very softly, so it never freezes. |
+| Breathe out | 6 s | Goes back to the center. |
+| Hold | 2 s | Rests on the smallest ring, like an ember. |
+
+- The lines get thicker where the edge of the light passes, like the line of a brush. The rings do not move.
+- The lines are easy to see over the light at every moment, in dark and light mode.
+- The still light of Reduce Motion covers a little more than half of the rings.
+- The light is never under text or buttons.
 
 ## Components
 
@@ -81,12 +105,12 @@ The app is still, except in three moments:
 
 | Moment | What moves | With Reduce Motion |
 | --- | --- | --- |
-| Sign-in screen | The rings are drawn one by one, from the center out, in about 2 seconds. Then a soft light moves slowly behind them. | The rings are already drawn, and the light is still. |
+| Sign-in screen | The rings are drawn one by one, from the center out, in about 2 seconds. Then the [light](#light) starts to breathe behind them. | The rings are already drawn, and the light is still. |
 | Summary of the day, the first time it appears that day | The rings settle into the position of the category in about half a second. The text is already visible. | The rings are already in position. |
-| The Daimon thinking | The light moves slowly behind the rings, like breathing, and fades when the answer arrives. | The light is still. |
+| The Daimon thinking | The light breathes behind the rings, with the same rhythm, and fades when the answer arrives. | The light is still. |
 
 - **Movement never makes the user wait.** Buttons work from the first instant.
-- The light has only the accent color, and is never under text or buttons.
+- The light draws at most 30 times per second, and stops when the app is not in front.
 - The launch screen has only the background color. No video or animation when the app opens.
 - The transitions of iOS stay as they are.
 - The movement is made in code, and the interface tests run with it turned off.

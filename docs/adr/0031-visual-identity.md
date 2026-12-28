@@ -1,6 +1,6 @@
 # ADR-0031: The visual identity of the app
 
-- **Status:** Accepted
+- **Status:** Accepted, refined by [ADR-0032](0032-light-of-the-symbol.md)
 - **Date:** 2026-12-26
 
 This ADR refines [ADR-0025](0025-ios-app.md). The rules a screen follows are in [DESIGN.md](../../DESIGN.md). This ADR records why they are what they are.
