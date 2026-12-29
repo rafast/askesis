@@ -54,7 +54,7 @@ The growth rings of a tree: age brings wisdom, and each ring comes from a period
 | Rest | Gathered around the center. |
 
 - The category always has its word next to the symbol, because small versions look alike. VoiceOver reads the word and skips the drawing.
-- The app icon has the rings alone, with fewer lines so it reads when small.
+- The app icon is the same shape with fewer rings and no lines, so it reads when small: four filled discs, from bronze to a light gold at the center. They are the [light](#light) of the symbol, drawn in steps, on olive or on a dark background.
 
 ### Light
 
