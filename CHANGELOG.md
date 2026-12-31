@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/rafast/askesis/compare/v0.5.0...v0.6.0) (2026-12-31)
+
+
+### Features
+
+* **ios:** add the app icon ([#47](https://github.com/rafast/askesis/issues/47)) ([3f3af08](https://github.com/rafast/askesis/commit/3f3af08af8052f4f7195bda43979a22ee8ea44da))
+* **ios:** draw the growth rings on the sign-in screen ([#46](https://github.com/rafast/askesis/issues/46)) ([1e6b087](https://github.com/rafast/askesis/commit/1e6b087d0539a7d819f269c14e6e478173b50a3b))
+* **ios:** keep the user signed in ([#38](https://github.com/rafast/askesis/issues/38)) ([8f5c3dd](https://github.com/rafast/askesis/commit/8f5c3dd5ef4a8362cbc5b91201d3472b3d9a7872))
+* **ios:** renew the access token ([#42](https://github.com/rafast/askesis/issues/42)) ([243fa21](https://github.com/rafast/askesis/commit/243fa21455b124dc3850a0e6ca1388c03245af94))
+* **ios:** show who is signed in and why access fails ([#43](https://github.com/rafast/askesis/issues/43)) ([1a32ad6](https://github.com/rafast/askesis/commit/1a32ad635de79373a4d7268d6856ebcb15255306))
+* **ios:** use the Askesis colors and components ([#44](https://github.com/rafast/askesis/issues/44)) ([76050cc](https://github.com/rafast/askesis/commit/76050ccd025e7ebbf02faf82ee4dce2060d665ab))
+
 ## [0.5.0](https://github.com/rafast/askesis/compare/v0.4.0...v0.5.0) (2026-12-26)
 
 
