@@ -1,5 +1,7 @@
 # Askesis
 
+<img src="docs/images/app-icon.png" alt="The Askesis app icon: four gold discs, like the growth rings of a tree, on olive" width="128">
+
 > *Askesis* (ἄσκησις) — Greek for "training" or "practice". The Stoics used it for the daily exercises that shape who you are.
 
 Askesis is an iOS app built around an AI agent, the Daimon, that supports long-term behavior change for longevity, physical health and mental health. The Daimon reads sleep, recovery and training data from a wearable, answers questions about it and helps with training, recovery, goals, nutrition and wellbeing. Code calculates and sets the safety limits; the LLM interprets and proposes.
